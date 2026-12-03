@@ -177,7 +177,7 @@
 
         <!-- ==================== 1. おへや ==================== -->
         <section id="tab-room" class="space-y-4">
-            <div class="bg-white/95 border-2 border-violet-300 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2">
+            <button onclick="startMission()" class="btn-pop w-full text-left bg-white/95 hover:bg-violet-50 border-2 border-violet-300 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl animate-pulse">💭</span>
                     <div>
@@ -185,8 +185,11 @@
                         <p id="missionText" class="text-xs sm:text-sm font-black text-slate-700 mt-0.5">「3の段」のおしごとを クリアしてにゃ！</p>
                     </div>
                 </div>
-                <div id="missionRewardBadge" class="text-right flex-shrink-0"></div>
-            </div>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <div id="missionRewardBadge" class="text-right"></div>
+                    <span class="w-8 h-8 rounded-full bg-violet-600 text-white flex items-center justify-center text-sm font-black shadow">▶</span>
+                </div>
+            </button>
 
             <div id="houseStage" class="relative rounded-3xl p-3 sm:p-5 border-4 border-indigo-300 shadow-lg overflow-hidden min-h-[440px] sm:min-h-[520px] flex flex-col justify-between transition-all duration-500">
                 <!-- おうちの絵（アップ） -->
@@ -764,6 +767,54 @@
         const PHOTO_HEAD_POS = [[70, 18], [55, 2], [62, 2], [58, 2], [64, 2], [52, 2], [52, 1]]; // かざりを置く頭の位置(%)
         const ACC_EMOJI = { bell: '🔔', ribbon: '🎀', glasses: '👓', witch: '🧙', crown: '👑' };
 
+        // ---------- 写真ネコの きせかえ（目・頭・耳・首の 位置に合わせて 絵をかさねる） ----------
+        // size: 画像の よこ×たて / L,R: 左目・右目 / top: 頭のてっぺん / ear: 右耳 / neck: 首 （すべて画像に対する%）
+        const PHOTO_LM = {
+            stage1: { size: [167, 115], L: [60, 62], R: [74, 66], top: [66, 40], ear: [58, 38], neck: [70, 82] },
+            stage2: { size: [138, 178], L: [60, 25], R: [78, 24], top: [68, 11], ear: [86, 11], neck: [68, 41] },
+            stage3: { size: [157, 260], L: [62, 27], R: [82, 26], top: [72, 15], ear: [88, 13], neck: [72, 39] },
+            stage4: { size: [274, 262], L: [55, 32], R: [68, 31], top: [61, 18], ear: [72, 12], neck: [61, 45] },
+            stage5: { size: [194, 320], L: [66, 28], R: [80, 23], top: [72, 14], ear: [85, 10], neck: [75, 38] },
+            stage6: { size: [180, 320], L: [61, 23], R: [81, 20], top: [70, 11], ear: [86, 8], neck: [71, 34] },
+            stage7: { size: [187, 320], L: [55, 20], R: [73, 19], top: [64, 10], ear: [79, 6], neck: [64, 31] },
+            expr1:  { size: [174, 170], L: [30, 54], R: [58, 54], top: [44, 30], ear: [70, 20], neck: [44, 92] },
+            expr2:  { size: [154, 170], L: [45, 46], R: [66, 43], top: [47, 30], ear: [73, 30], neck: [58, 86] },
+            expr3:  { size: [127, 170], L: [42, 32], R: [66, 32], top: [53, 22], ear: [82, 28], neck: [53, 96] },
+            expr4:  { size: [120, 170], L: [52, 46], R: [76, 44], top: [55, 30], ear: [80, 26], neck: [62, 88] },
+            expr5:  { size: [160, 170], L: [44, 53], R: [68, 59], top: [50, 31], ear: [84, 31], neck: [60, 92] },
+            expr6:  { size: [162, 170], L: [28, 57], R: [54, 55], top: [41, 32], ear: [68, 26], neck: [41, 93] },
+            expr7:  { size: [162, 170], L: [29, 58], R: [53, 55], top: [41, 33], ear: [68, 27], neck: [41, 93] },
+            expr8:  { size: [183, 170], L: [40, 77], R: [60, 77], top: [50, 52], ear: [80, 48], neck: [50, 97] }
+        };
+        const ACC_ART = {
+            glasses: `<svg viewBox="0 0 100 40" class="w-full h-auto overflow-visible"><circle cx="24" cy="20" r="16" fill="rgba(255,255,255,0.18)" stroke="#fde68a" stroke-width="5"/><circle cx="76" cy="20" r="16" fill="rgba(255,255,255,0.18)" stroke="#fde68a" stroke-width="5"/><path d="M40 18 Q50 12 60 18" fill="none" stroke="#fde68a" stroke-width="5"/><circle cx="18" cy="13" r="4" fill="#fff" opacity="0.7"/><circle cx="70" cy="13" r="4" fill="#fff" opacity="0.7"/></svg>`,
+            crown:   `<svg viewBox="0 0 100 62" class="w-full h-auto overflow-visible"><path d="M6 58 L12 10 L34 34 L50 4 L66 34 L88 10 L94 58 Z" fill="#facc15" stroke="#a16207" stroke-width="4" stroke-linejoin="round"/><rect x="8" y="48" width="84" height="10" fill="#eab308" stroke="#a16207" stroke-width="3"/><circle cx="50" cy="36" r="6" fill="#ef4444"/><circle cx="28" cy="42" r="4" fill="#3b82f6"/><circle cx="72" cy="42" r="4" fill="#22c55e"/></svg>`,
+            witch:   `<svg viewBox="0 0 120 100" class="w-full h-auto overflow-visible"><ellipse cx="60" cy="86" rx="58" ry="12" fill="#6d28d9" stroke="#3b0764" stroke-width="3"/><path d="M30 86 L74 4 L90 86 Z" fill="#7c3aed" stroke="#3b0764" stroke-width="3" stroke-linejoin="round"/><path d="M33 72 L88 72 L90 84 L31 84 Z" fill="#fbbf24"/><polygon points="66,38 69,46 77,46 71,51 73,59 66,54 59,59 61,51 55,46 63,46" fill="#fde68a"/></svg>`,
+            ribbon:  `<svg viewBox="0 0 60 40" class="w-full h-auto overflow-visible"><path d="M30 20 L4 6 L4 34 Z" fill="#f43f5e" stroke="#9f1239" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 20 L56 6 L56 34 Z" fill="#f43f5e" stroke="#9f1239" stroke-width="2.5" stroke-linejoin="round"/><circle cx="30" cy="20" r="7" fill="#be123c" stroke="#9f1239" stroke-width="2"/></svg>`,
+            bell:    `<svg viewBox="0 0 100 50" class="w-full h-auto overflow-visible"><path d="M4 8 Q50 34 96 8" fill="none" stroke="#dc2626" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="32" r="12" fill="#facc15" stroke="#a16207" stroke-width="3"/><line x1="42" y1="34" x2="58" y2="34" stroke="#a16207" stroke-width="2.5"/><circle cx="50" cy="40" r="2.5" fill="#a16207"/></svg>`
+        };
+        // key: 'stage3' や 'expr1' / cover: 正方形に object-cover で表示しているとき true
+        function photoAccHtml(key, accessory, cover = false) {
+            const lm = PHOTO_LM[key];
+            if (!lm || !ACC_ART[accessory]) return '';
+            const [w, h] = lm.size;
+            const a = w / h;
+            const sx = cover ? Math.max(1, a) : 1, sy = cover ? Math.max(1, 1 / a) : 1;
+            const X = x => 50 + (x - 50) * sx, Y = y => 50 + (y - 50) * sy;
+            const dx = (lm.R[0] - lm.L[0]) * w / 100, dy = (lm.R[1] - lm.L[1]) * h / 100;
+            const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+            const dE = Math.hypot(dx, dy) / w * 100 * sx;       // 目と目の きょり（表示はばに対する%）
+            const mid = [(lm.L[0] + lm.R[0]) / 2, (lm.L[1] + lm.R[1]) / 2];
+            const spec = {
+                glasses: { p: mid,      wid: 2.15, ty: -50, rot: ang },
+                crown:   { p: lm.top,   wid: 1.45, ty: -78, rot: ang },
+                witch:   { p: lm.top,   wid: 2.5,  ty: -84, rot: ang - 6 },
+                ribbon:  { p: lm.ear,   wid: 0.95, ty: -45, rot: ang + 18 },
+                bell:    { p: lm.neck,  wid: 1.55, ty: -35, rot: ang }
+            }[accessory];
+            return `<div class="absolute pointer-events-none drop-shadow" style="left:${X(spec.p[0])}%;top:${Y(spec.p[1])}%;width:${dE * spec.wid}%;transform:translate(-50%,${spec.ty}%) rotate(${spec.rot.toFixed(1)}deg);transform-origin:50% 50%;z-index:2">${ACC_ART[accessory]}</div>`;
+        }
+
         // ==================== おうちの中にネコを入れる ====================
         // 各おうちの絵の中で、ネコがすわる場所（%）
         //  cx: 横の中心 / by: 下からの高さ（足もと）/ h: 成猫のときの背の高さ（おうちの高さに対する%）
@@ -806,9 +857,8 @@
                 return { html: `<img src="${breed.img}" class="h-full w-auto max-w-none drop-shadow-lg" draggable="false" alt="">`, aspect: 0.95, scale: 0.95 };
             }
             if (breed.photo) {
-                const [px, py] = PHOTO_HEAD_POS[stage - 1];
                 return { html: `<img src="${CAT_PHOTOS['stage' + stage]}" class="h-full w-auto max-w-none drop-shadow-lg" draggable="false" alt="">
-                       ${acc ? `<span class="absolute drop-shadow" style="left:${px}%;top:${py}%;transform:translate(-50%,-55%);font-size:24cqh;line-height:1">${acc}</span>` : ''}`,
+                       ${isMain ? photoAccHtml('stage' + stage, accessory) : ''}`,
                     aspect: PHOTO_STAGE_ASPECT[stage - 1], scale: STAGE_IN_HOUSE[stage - 1] };
             }
             return { html: `<div class="h-full aspect-square" style="margin-bottom:-7%">${drawCatSvg({ stage, mood: isMain ? mood : 'relax', breed, accessory: isMain ? accessory : 'none' })}</div>`,
@@ -899,15 +949,15 @@
             if (faceOnly) {
                 return `<div class="relative w-full h-full" style="container-type:size">
                     <img src="${exprSrc}" class="w-full h-full object-cover" style="border-radius:inherit" draggable="false" alt="">
-                    ${acc ? `<span class="absolute left-1/2 -translate-x-1/2 drop-shadow" style="top:-6%;font-size:34cqh;line-height:1">${acc}</span>` : ''}
+                    ${photoAccHtml('expr' + (EXPR_KEYS.indexOf(mood) + 1 || 1), accessory, true)}
                 </div>`;
             }
             const [px, py] = PHOTO_HEAD_POS[stage - 1];
             const body = `<div class="relative h-full flex items-end justify-center min-w-0 flex-1" style="container-type:size">
                 ${spotlight ? `<div class="absolute rounded-full bg-black/25 blur-md" style="left:18%;right:18%;bottom:-3%;height:9%"></div>` : ''}
-                <div class="relative" style="height:${PHOTO_STAGE_HEIGHT[stage - 1]}%;max-width:100%">
+                <div class="relative" style="height:${PHOTO_STAGE_HEIGHT[stage - 1]}%;max-width:100%;width:fit-content">
                     <img src="${CAT_PHOTOS['stage' + stage]}" class="h-full w-auto max-w-full object-contain drop-shadow-lg" draggable="false" alt="">
-                    ${acc ? `<span class="absolute drop-shadow" style="left:${px}%;top:${py}%;transform:translate(-50%,-55%);font-size:15cqh;line-height:1">${acc}</span>` : ''}
+                    ${photoAccHtml('stage' + stage, accessory)}
                 </div>
             </div>`;
             if (!wipe) return `<div class="w-full h-full flex">${body}</div>`;
@@ -1344,7 +1394,9 @@
         }
 
         // ==================== なぞのタマゴ ＆ ファンタジー猫 ====================
-        const EGG_PRICE = 5000;
+        const EGG_PRICE_STEP = 5000;   // 1こめ 5,000円 → 2こめ 10,000円 → … 5,000円ずつ上がる
+        function eggNumber() { return (gameData.fantasyCats || []).length + 1; }   // 何こめのタマゴか
+        function eggPrice() { return EGG_PRICE_STEP * eggNumber(); }
         const EGG_GOAL = 100;   // 正解100もんで うまれる
         // img: イラストができたら ここに画像（data:URL やファイル名）を入れると絵にかわります
         const FANTASY_CATS = [
@@ -1455,8 +1507,9 @@
         function buyEgg() {
             if (gameData.egg) return;
             if ((gameData.fantasyCats || []).length >= FANTASY_CATS.length) return;
-            if (gameData.coins < EGG_PRICE) return notEnoughMoney();
-            gameData.coins -= EGG_PRICE;
+            const price = eggPrice();
+            if (gameData.coins < price) return notEnoughMoney();
+            gameData.coins -= price;
             gameData.egg = { progress: 0 };
             playSound('finish');
             saveAllData();
@@ -1542,7 +1595,7 @@
             let action;
             if (complete) action = `<span class="px-3 py-2 bg-amber-100 text-amber-700 font-black text-xs rounded-xl">🎉 コンプリート！</span>`;
             else if (gameData.egg) action = `<button onclick="switchTab('room')" class="px-3 py-2 bg-violet-100 text-violet-700 font-black text-xs rounded-xl whitespace-nowrap">あたためちゅう<br>あと ${Math.max(0, EGG_GOAL - gameData.egg.progress)}もん</button>`;
-            else action = `<button onclick="buyEgg()" class="btn-pop px-3 py-2 bg-violet-600 hover:bg-violet-700 text-white font-black text-xs rounded-xl whitespace-nowrap">💴 ${EGG_PRICE.toLocaleString()}円</button>`;
+            else action = `<button onclick="buyEgg()" class="btn-pop px-3 py-2 bg-violet-600 hover:bg-violet-700 text-white font-black text-xs rounded-xl whitespace-nowrap"><span class="text-[10px]">${eggNumber()}こめ</span><br>💴 ${eggPrice().toLocaleString()}円</button>`;
             el.innerHTML = `
                 <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
@@ -1560,7 +1613,7 @@
                     <div class="bg-violet-50 rounded-xl py-1"><p class="text-[11px] font-black text-violet-600">★★★★</p><p class="text-[9px] font-bold text-slate-500">ときどき</p></div>
                     <div class="bg-amber-50 rounded-xl py-1"><p class="text-[11px] font-black text-amber-600">★★★★★</p><p class="text-[9px] font-bold text-slate-500">めったに出ない</p></div>
                 </div>
-                <p class="text-[10px] font-bold text-slate-400 text-center">※ タマゴは1こずつ。まだ会っていない猫が うまれるよ。うまれた猫の力は ずっと使える！</p>`;
+                <p class="text-[10px] font-bold text-slate-400 text-center">※ タマゴは1こずつ。1こ うまれるごとに 5,000円ずつ 高くなるよ。まだ会っていない猫が うまれて、力は ずっと使える！</p>`;
             container.appendChild(el);
         }
 
@@ -2973,6 +3026,14 @@
                 });
             }
             window.scrollTo(0, 0);
+        }
+
+        // おねだりを タップ → そのおしごとの カウントダウンへ
+        function startMission() {
+            const m = gameData.mission || {};
+            playSound('tap');
+            if (m.type === 'dan' && m.targetDan) startWork('dan', m.targetDan);
+            else startWork('speed');
         }
 
         function generateNextMission() {
