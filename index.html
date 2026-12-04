@@ -81,17 +81,30 @@
 <body class="text-slate-700 min-h-screen flex flex-col justify-between select-none overflow-x-hidden">
 
     <!-- 名前登録モーダル -->
-    <div id="nameModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div id="nameModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[59] flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center space-y-4 border-4 border-indigo-300 shadow-2xl">
             <div id="modalCat" class="w-24 h-24 mx-auto anim-cat-idle rounded-full overflow-hidden bg-indigo-50 border-4 border-indigo-200"></div>
             <div>
-                <h3 class="text-xl font-black text-slate-800">しゃちょうの なまえを おしえて！</h3>
+                <h3 id="nameModalTitle" class="text-xl font-black text-slate-800">しゃちょうの なまえを おしえて！</h3>
                 <p class="text-xs text-indigo-600 font-bold mt-1">かけ算のおしごとで お金をかせいで クロネコをそだてよう！</p>
             </div>
             <input type="text" id="userNameInput" maxlength="10" placeholder="例：たろう、5ねん1くみ" class="w-full text-center text-lg font-black p-3 rounded-2xl border-2 border-indigo-300 focus:outline-none focus:border-indigo-500 bg-indigo-50/50">
-            <button onclick="saveUserName()" class="btn-pop w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-base rounded-2xl border-2 border-indigo-400">
-                カンパニーを はじめる！🐾
-            </button>
+            <button id="nameModalBtn" onclick="saveUserName()" class="btn-pop w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-base rounded-2xl border-2 border-indigo-400">カンパニーを はじめる！🐾</button>
+            <button id="nameModalCancel" onclick="closeNameModal();openAccountModal(!currentProfileId)" class="hidden text-xs font-bold text-slate-400 underline">やめる</button>
+        </div>
+    </div>
+
+    <!-- 👥 アカウント えらび -->
+    <div id="accountModal" class="fixed inset-0 z-[58] hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl border-4 border-indigo-300 p-5 space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-lg text-slate-800">👥 だれが あそぶ？</h3>
+                <span id="accountCount" class="text-[10px] font-black text-indigo-500">1/5</span>
+            </div>
+            <div id="accountList" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
+            <button id="accountAddBtn" onclick="closeAccountModal();openNameModal('new')" class="btn-pop w-full py-2.5 bg-emerald-500 text-white font-black text-sm rounded-2xl border-2 border-emerald-400">＋ あたらしい しゃちょうを つくる</button>
+            <p id="accountFull" class="hidden text-center text-[11px] font-bold text-slate-400">アカウントは 5人まで。ふやすときは だれかを けしてね</p>
+            <button id="accountClose" onclick="closeAccountModal()" class="w-full py-2 bg-slate-100 text-slate-600 font-black text-xs rounded-2xl">とじる</button>
         </div>
     </div>
 
@@ -181,7 +194,7 @@
                     <i data-lucide="maximize" class="w-4 h-4"></i><span class="hidden sm:inline">ぜんめん</span>
                 </button>
                 <button onclick="toggleSound()" id="soundBtn" class="p-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 text-sm w-8 h-8 flex items-center justify-center" title="おんせい">🔊</button>
-                <button onclick="openNameChangeModal()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200" title="なまえ変更">
+                <button onclick="openAccountModal(false)" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200" title="アカウント きりかえ">
                     <i data-lucide="user" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -496,8 +509,31 @@
     </script>
     <script>
         // ==================== 保存キー（にゃんこ版とデータが混ざらないよう別キー） ====================
-        const STORAGE_KEY_DATA = 'kuroneko_kuku_data_v1';
-        const STORAGE_KEY_NAME = 'kuroneko_kuku_user_name';
+        const STORAGE_KEY_DATA = 'kuroneko_kuku_data_v1';          // （むかしの 1人用データ）
+        const STORAGE_KEY_NAME = 'kuroneko_kuku_user_name';        // （むかしの 1人用データ）
+        const PROFILES_KEY = 'kuroneko_kuku_profiles';            // アカウント一覧（さいだい5人）
+        const MAX_PROFILES = 5;
+        function profileDataKey(id) { return `${STORAGE_KEY_DATA}__${id}`; }
+        function loadProfiles() {
+            let pr = null;
+            try { pr = JSON.parse(localStorage.getItem(PROFILES_KEY) || 'null'); } catch (e) {}
+            if (!pr || !Array.isArray(pr.list)) {
+                pr = { list: [], current: null };
+                // むかしの 1人用データがあれば 1人目として ひっこし
+                const oldName = localStorage.getItem(STORAGE_KEY_NAME);
+                const oldData = localStorage.getItem(STORAGE_KEY_DATA);
+                if (oldName || oldData) {
+                    pr.list.push({ id: 'p1', name: oldName || 'プレイヤー1' });
+                    pr.current = 'p1';
+                    if (oldData) localStorage.setItem(profileDataKey('p1'), oldData);
+                }
+                localStorage.setItem(PROFILES_KEY, JSON.stringify(pr));
+            }
+            return pr;
+        }
+        function saveProfiles() { localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); }
+        let profiles = loadProfiles();
+        let currentProfileId = null;
 
         // ==================== マスターデータ ====================
         // 成長7段階（Lv1〜2は子ねこ特有の青い目「キトンブルー」）
@@ -999,7 +1035,7 @@
         }
 
         // ==================== アプリ状態 ====================
-        let currentUserName = localStorage.getItem(STORAGE_KEY_NAME) || '';
+        let currentUserName = '';
         let gameData = {
             coins: 100,
             totalGames: 0,
@@ -1048,21 +1084,25 @@
         let currentShopCategory = 'food';
 
         // ==================== 初期化 ====================
+        const DEFAULT_GAMEDATA = JSON.stringify(gameData);
+
         window.addEventListener('DOMContentLoaded', () => {
-            loadSavedData();
             setupKeyboardListeners();
             buildTenkey();
             buildCollectPad();
             initToneSynth();
 
-            if (currentUserName) {
-                document.getElementById('nameModal').classList.add('hidden');
-                syncCloudData(currentUserName);
-            } else {
-                document.getElementById('nameModal').classList.remove('hidden');
-            }
             renderDanButtons();
-            switchTab('room');
+            const list = profiles.list;
+            if (list.length === 0) {
+                openNameModal('new');                       // はじめて
+            } else if (list.length === 1) {
+                switchProfile(list[0].id);                  // 1人なら そのまま
+            } else {
+                const last = list.find(x => x.id === profiles.current) || list[0];
+                switchProfile(last.id, true);               // うしろに 前回の人を読みこんで
+                openAccountModal(true);                     // 「だれが あそぶ？」
+            }
             if (window.lucide) lucide.createIcons();
         });
 
@@ -1084,7 +1124,7 @@
         }
 
         function loadSavedData() {
-            const saved = localStorage.getItem(STORAGE_KEY_DATA);
+            const saved = currentProfileId ? localStorage.getItem(profileDataKey(currentProfileId)) : null;
             if (saved) {
                 try { const parsed = JSON.parse(saved); gameData = { ...gameData, ...parsed, houseVer: parsed.houseVer || 0 }; } catch (e) {}
             }
@@ -1098,7 +1138,8 @@
         }
 
         function saveAllData() {
-            localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(gameData));
+            if (!currentProfileId) return;
+            localStorage.setItem(profileDataKey(currentProfileId), JSON.stringify(gameData));
             if (currentUserName && typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.saveUserData(currentUserName, JSON.stringify(gameData));
             }
@@ -1113,7 +1154,7 @@
                                 const parsed = JSON.parse(res);
                                 gameData = { ...gameData, ...parsed, houseVer: parsed.houseVer || 0 };
                                 migrateData();
-                                localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(gameData));
+                                if (currentProfileId) localStorage.setItem(profileDataKey(currentProfileId), JSON.stringify(gameData));
                                 refreshAllUI();
                             } catch (e) {}
                         }
@@ -3244,20 +3285,131 @@
             }, 2600);
         }
 
+        // ---------- 👥 アカウント（1台で さいだい5人） ----------
+        let nameModalMode = 'new';   // 'new'：新しく作る / 'rename'：いまの人の名前をかえる
+        function openNameModal(mode) {
+            nameModalMode = mode;
+            document.getElementById('userNameInput').value = mode === 'rename' ? currentUserName : '';
+            document.getElementById('nameModalTitle').textContent = mode === 'rename' ? 'しゃちょうの なまえを かえる' : 'しゃちょうの なまえを おしえて！';
+            document.getElementById('nameModalBtn').textContent = mode === 'rename' ? 'これで けってい！' : 'カンパニーを はじめる！🐾';
+            document.getElementById('nameModalCancel').classList.toggle('hidden', !currentProfileId);
+            document.getElementById('nameModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('userNameInput').focus(), 50);
+        }
+        function closeNameModal() { document.getElementById('nameModal').classList.add('hidden'); }
+
         function saveUserName() {
             const val = document.getElementById('userNameInput').value.trim();
             if (!val) return;
-            currentUserName = val;
-            localStorage.setItem(STORAGE_KEY_NAME, val);
-            document.getElementById('nameModal').classList.add('hidden');
-            syncCloudData(val);
-            refreshAllUI();
+            const dup = profiles.list.find(x => x.name === val && !(nameModalMode === 'rename' && x.id === currentProfileId));
+            if (dup) { showToast('その なまえは もう つかわれているよ'); playSound('wrong'); return; }
+            if (nameModalMode === 'rename' && currentProfileId) {
+                profiles.list.find(x => x.id === currentProfileId).name = val;
+                currentUserName = val;
+                saveProfiles();
+                closeNameModal();
+                refreshAllUI();
+                return;
+            }
+            if (profiles.list.length >= MAX_PROFILES) { showToast(`アカウントは ${MAX_PROFILES}人までだよ`); return; }
+            let n = 1;
+            while (profiles.list.some(x => x.id === 'p' + n)) n++;
+            const id = 'p' + n;
+            profiles.list.push({ id, name: val });
+            localStorage.removeItem(profileDataKey(id));
+            saveProfiles();
+            closeNameModal();
+            switchProfile(id);
+            showToast(`🐾 ${val}しゃちょうの カンパニー スタート！`);
         }
 
-        function openNameChangeModal() {
-            document.getElementById('userNameInput').value = currentUserName;
-            document.getElementById('nameModal').classList.remove('hidden');
+        function switchProfile(id, keepModal = false) {
+            const pf = profiles.list.find(x => x.id === id);
+            if (!pf) return;
+            stopTimers();
+            race = null;
+            if (typeof collect !== 'undefined') collect = null;
+            currentQuestion = null;
+            currentProfileId = id;
+            currentUserName = pf.name;
+            profiles.current = id;
+            saveProfiles();
+            gameData = JSON.parse(DEFAULT_GAMEDATA);
+            catMoodState = 'relax';
+            loadSavedData();
+            saveAllData();
+            syncCloudData(currentUserName);
+            if (!keepModal) closeAccountModal();
+            renderDanButtons();
+            switchTab('room');
         }
+
+        function profileSummary(id) {
+            let d = {};
+            try { d = JSON.parse(localStorage.getItem(profileDataKey(id)) || '{}'); } catch (e) {}
+            const lv = getCatLevelInfo(d.catExp || 0).level;
+            return { coins: d.coins ?? 100, lv, fantasy: (d.fantasyCats || []).length, built: Object.keys((d.island && d.island.built) || {}).length };
+        }
+
+        let accountDeleteId = null;
+        function openAccountModal(mustChoose = false) {
+            accountDeleteId = null;
+            const m = document.getElementById('accountModal');
+            m.dataset.must = mustChoose ? '1' : '';
+            renderAccountList();
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeAccountModal() {
+            const m = document.getElementById('accountModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function renderAccountList() {
+            const must = document.getElementById('accountModal').dataset.must === '1';
+            const box = document.getElementById('accountList');
+            box.innerHTML = profiles.list.map(pf => {
+                const s = profileSummary(pf.id);
+                const cur = pf.id === currentProfileId && !must;
+                if (accountDeleteId === pf.id) {
+                    return `<div class="rounded-2xl border-2 border-rose-300 bg-rose-50 p-3 text-center space-y-2">
+                        <p class="text-sm font-black text-rose-600">「${escapeHtml(pf.name)}」の データを ぜんぶ けす？</p>
+                        <p class="text-[10px] font-bold text-rose-400">お金・猫・島など、もとに もどせないよ</p>
+                        <div class="flex gap-2"><button onclick="accountDeleteId=null;renderAccountList()" class="flex-1 py-2 bg-white text-slate-600 font-black text-xs rounded-xl border">やめる</button>
+                        <button onclick="deleteProfile('${pf.id}')" class="flex-1 py-2 bg-rose-500 text-white font-black text-xs rounded-xl">けす</button></div></div>`;
+                }
+                return `<div class="flex items-center gap-2 rounded-2xl border-2 ${cur ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 bg-white'} p-2">
+                    <button onclick="switchProfile('${pf.id}')" class="flex-1 flex items-center gap-2 text-left min-w-0">
+                        <span class="w-11 h-11 rounded-full bg-indigo-900 flex items-center justify-center text-xl flex-shrink-0">🐈‍⬛</span>
+                        <span class="min-w-0">
+                            <span class="block font-black text-sm text-slate-800 truncate">${escapeHtml(pf.name)}${cur ? ' <span class="text-[10px] text-indigo-600">（いま）</span>' : ''}</span>
+                            <span class="block text-[10px] font-bold text-slate-500">💴${s.coins.toLocaleString()}円・Lv.${s.lv}・🥚${s.fantasy}・🏝️${s.built}</span>
+                        </span>
+                    </button>
+                    ${cur ? `<button onclick="closeAccountModal();openNameModal('rename')" class="text-xs px-2 py-1.5 rounded-lg bg-amber-100 text-amber-700 font-black" title="なまえを かえる">✏️</button>` : ''}
+                    <button onclick="accountDeleteId='${pf.id}';renderAccountList()" class="text-xs px-2 py-1.5 rounded-lg bg-slate-100 text-slate-400" title="けす">🗑</button>
+                </div>`;
+            }).join('');
+            const canAdd = profiles.list.length < MAX_PROFILES;
+            document.getElementById('accountAddBtn').classList.toggle('hidden', !canAdd);
+            document.getElementById('accountFull').classList.toggle('hidden', canAdd);
+            document.getElementById('accountCount').textContent = `${profiles.list.length}/${MAX_PROFILES}`;
+            document.getElementById('accountClose').classList.toggle('hidden', must || !currentProfileId);
+        }
+        function deleteProfile(id) {
+            localStorage.removeItem(profileDataKey(id));
+            profiles.list = profiles.list.filter(x => x.id !== id);
+            accountDeleteId = null;
+            if (id === currentProfileId) {
+                currentProfileId = null;
+                currentUserName = '';
+                profiles.current = null;
+            }
+            saveProfiles();
+            if (profiles.list.length === 0) { closeAccountModal(); openNameModal('new'); return; }
+            if (!currentProfileId) document.getElementById('accountModal').dataset.must = '1';
+            renderAccountList();
+            showToast('🗑 アカウントを けしたよ');
+        }
+        function openNameChangeModal() { openAccountModal(false); }
 
         function toggleFullScreen() {
             try {
