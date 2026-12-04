@@ -95,6 +95,21 @@
         </div>
     </div>
 
+    <!-- 🏷️ なまえを かえる -->
+    <div id="renameModal" class="fixed inset-0 z-[56] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl border-4 border-amber-300 p-5 text-center space-y-3 shadow-2xl">
+            <div class="text-4xl">🏷️</div>
+            <h3 id="renameTitle" class="font-black text-base text-slate-800">なまえを かえる</h3>
+            <input id="renameInput" type="text" maxlength="8" class="w-full text-center text-lg font-black p-3 rounded-2xl border-2 border-amber-300 focus:outline-none focus:border-amber-500 bg-amber-50/50" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmRename();}">
+            <p class="text-[11px] font-bold text-slate-500">8文字まで ／ 1回 <b class="text-amber-600">1,000円</b>（もちきん 💴<span id="renameCoins">0</span>円）</p>
+            <div class="flex gap-2">
+                <button onclick="closeRename()" class="flex-1 py-2.5 bg-slate-100 text-slate-600 font-black text-sm rounded-2xl">やめる</button>
+                <button onclick="confirmRename()" class="btn-pop flex-1 py-2.5 bg-amber-500 text-white font-black text-sm rounded-2xl border-2 border-amber-400">けってい</button>
+            </div>
+            <button id="renameReset" onclick="resetCatName()" class="hidden text-[11px] font-bold text-slate-400 underline">もとの なまえに もどす（むりょう）</button>
+        </div>
+    </div>
+
     <!-- しゅうきん（九九） -->
     <div id="collectModal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3">
         <div class="bg-white w-full max-w-sm rounded-3xl border-4 border-amber-300 p-4 text-center shadow-2xl">
@@ -228,7 +243,7 @@
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <div id="catExprIcon" class="w-11 h-11 -my-2 -ml-1 rounded-full overflow-hidden border-[3px] border-indigo-300 bg-indigo-50 shadow flex-shrink-0"></div>
                             <span id="catStageBadge" class="px-2 py-0.5 bg-violet-600 text-white text-[10px] font-black rounded-full">Lv.1 生後すぐ</span>
-                            <span id="catBreedName" class="font-black text-sm text-slate-800">クロ</span>
+                            <button onclick="event.stopPropagation();openRename(gameData.activeCat)" class="font-black text-sm text-slate-800 underline decoration-dotted decoration-indigo-300 underline-offset-2" title="なまえを かえる"><span id="catBreedName">クロ</span><span class="text-[10px] no-underline">✏️</span></button>
                             <span id="catMoodBadge" class="px-2 py-0.5 bg-indigo-100 text-indigo-700 text-[10px] font-black rounded-full">リラックス</span>
                         </div>
                         <span class="text-[11px] font-bold text-slate-500">タップで なでなで💕</span>
@@ -1006,6 +1021,7 @@
             bedLevel: 0,
             roommates: [],
             island: { built: {} },
+            catNames: {},
             equippedAccessory: 'none',
             mission: { type: 'dan', targetDan: 3, label: '「3の段」のおしごとを クリアしてにゃ！', reward: 200 }
         };
@@ -1111,6 +1127,59 @@
         function getRoommateBreeds() {
             return (gameData.roommates || []).slice(0, gameData.bedLevel || 0).map(breedById);
         }
+        // ---------- 🏷️ ねこの なまえ（1回 1,000円で かえられる） ----------
+        const RENAME_PRICE = 1000;
+        function defaultCatName(b) { return (b.name || '').replace('（リアル育成）', ''); }
+        function catDisplayName(b) { return (gameData.catNames || {})[b.id] || defaultCatName(b); }
+        let renameTarget = null;
+        function openRename(id) {
+            const b = breedById(id);
+            if (!b || b.id !== id) return;
+            renameTarget = id;
+            document.getElementById('renameTitle').textContent = `${defaultCatName(b)}の なまえを かえる`;
+            const input = document.getElementById('renameInput');
+            input.value = (gameData.catNames || {})[id] || '';
+            input.placeholder = defaultCatName(b);
+            document.getElementById('renameReset').classList.toggle('hidden', !(gameData.catNames || {})[id]);
+            document.getElementById('renameCoins').textContent = gameData.coins.toLocaleString();
+            const m = document.getElementById('renameModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            setTimeout(() => input.focus(), 50);
+        }
+        function closeRename() {
+            renameTarget = null;
+            const m = document.getElementById('renameModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function confirmRename() {
+            if (!renameTarget) return;
+            const name = document.getElementById('renameInput').value.trim().slice(0, 8);
+            if (!name) { showToast('なまえを 入れてね！'); playSound('wrong'); return; }
+            if (name === (gameData.catNames || {})[renameTarget]) { closeRename(); return; }
+            if (gameData.coins < RENAME_PRICE) { closeRename(); return notEnoughMoney(); }
+            gameData.coins -= RENAME_PRICE;
+            gameData.catNames = { ...(gameData.catNames || {}), [renameTarget]: name };
+            playSound('finish');
+            saveAllData();
+            closeRename();
+            refreshAllUI();
+            if (!document.getElementById('tab-zukan').classList.contains('hidden')) renderZukanAndDressup();
+            if (!document.getElementById('tab-shop').classList.contains('hidden')) renderShopItems();
+            setTemporaryMood('happy', 3500);
+            showToast(`🏷️ きょうから「${name}」だにゃ！`);
+        }
+        function resetCatName() {
+            if (!renameTarget) return;
+            const names = { ...(gameData.catNames || {}) };
+            delete names[renameTarget];
+            gameData.catNames = names;
+            saveAllData();
+            closeRename();
+            refreshAllUI();
+            if (!document.getElementById('tab-zukan').classList.contains('hidden')) renderZukanAndDressup();
+            showToast('🏷️ もとの なまえに もどしたよ');
+        }
+
         function breedById(rawId) {
             const id = rawId || '';
             if (id.startsWith('f:')) {
@@ -1159,7 +1228,7 @@
             const levelInfo = getCatLevelInfo(gameData.catExp);
             const breed = getActiveBreed();
             document.getElementById('catStageBadge').textContent = `Lv.${levelInfo.level} ${levelInfo.stageName}`;
-            document.getElementById('catBreedName').textContent = breed.name.replace('（リアル育成）', '');
+            document.getElementById('catBreedName').textContent = catDisplayName(breed);
             document.getElementById('catTipText').textContent = breed.fantasy ? `🌟 ${breed.fc.power}` : (STAGE_TIPS[levelInfo.level] || '');
 
             const activeMood = getCurrentCatMood();
@@ -1283,6 +1352,20 @@
                     `まんぷく+${item.hunger} / せいちょう+${item.exp}`,
                     `<button onclick="buyFood('${item.id}')" class="btn-pop px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white font-black text-xs rounded-xl whitespace-nowrap">💴 ${item.price}円</button>`));
             } else if (currentShopCategory === 'toy') {
+                const nb = getActiveBreed();
+                const tag = document.createElement('div');
+                tag.className = 'sm:col-span-2 bg-gradient-to-r from-amber-50 to-pink-50 border-2 border-amber-300 rounded-2xl p-3.5 flex items-center justify-between gap-2 shadow-sm';
+                tag.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl bg-white p-2 rounded-2xl shadow-sm">🏷️</span>
+                        <div>
+                            <h4 class="font-black text-sm text-slate-800">なまえふだ</h4>
+                            <p class="text-[10px] text-slate-500 font-bold">いっしょにいる猫に すきな なまえを つけられる！（8文字まで）</p>
+                            <span class="text-[10px] font-black text-amber-700">いまの なまえ：${escapeHtml(catDisplayName(nb))}　／ほかの猫は ずかんの ✏️ から</span>
+                        </div>
+                    </div>
+                    <button onclick="openRename(gameData.activeCat)" class="btn-pop px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white font-black text-xs rounded-xl whitespace-nowrap">💴 ${RENAME_PRICE.toLocaleString()}円</button>`;
+                container.appendChild(tag);
                 SHOP_TOYS.forEach(item => {
                     const owned = gameData.ownedToys.includes(item.id);
                     card('border-violet-200', 'bg-violet-50', item.img || item.icon, item.name, item.desc, `せいちょう+${item.exp}`,
@@ -1636,7 +1719,7 @@
                             <span class="text-[9px] font-black text-slate-400">No.${i + 1}</span>
                             <span class="text-[10px] font-black ${rs.text}">${stars(fc.rarity)}</span>
                         </div>
-                        <h4 class="font-black text-xs sm:text-sm ${known ? 'text-slate-800' : 'text-slate-400'}">${known ? fc.name : '？？？'}</h4>
+                        <h4 class="font-black text-xs sm:text-sm ${known ? 'text-slate-800' : 'text-slate-400'}">${known ? escapeHtml(catDisplayName(breedById('f:' + fc.id))) : '？？？'}${known && (gameData.catNames || {})['f:' + fc.id] ? `<span class="text-[9px] text-slate-400 font-bold">（${fc.name}）</span>` : ''}${known ? ` <button onclick="openRename('f:${fc.id}')" class="text-[10px] px-1 rounded bg-amber-100 text-amber-700" title="なまえを かえる">✏️</button>` : ''}</h4>
                         <p class="text-[10px] font-bold ${known ? 'text-amber-700' : 'text-slate-400'} leading-tight">${known ? '🌟 ' + fc.power : 'なぞのタマゴから うまれるかも…'}</p>
                         ${known ? (gameData.activeCat === 'f:' + fc.id
                             ? `<span class="inline-block mt-1 px-2 py-0.5 bg-violet-600 text-white font-black text-[10px] rounded-lg">いっしょにいるよ🐾</span>`
@@ -1720,7 +1803,7 @@
                 }
                 gameData.roommates = [...rm, id];
                 playSound('meow');
-                showToast(`🐾 ${breedById(id).name.replace('（リアル育成）', '')}が へやに きたよ！`);
+                showToast(`🐾 ${catDisplayName(breedById(id))}が へやに きたよ！`);
             }
             saveAllData();
             refreshAllUI();
@@ -1774,7 +1857,8 @@
                     <div class="flex items-center gap-2">
                         <div class="w-14 h-14 flex-shrink-0 rounded-xl bg-white border border-slate-200 overflow-hidden p-0.5 ${unlocked ? '' : 'opacity-40 grayscale'}">${catView({ stage: 7, breed: b })}</div>
                         <div>
-                            <h4 class="font-black text-xs sm:text-sm text-slate-800">${b.name}</h4>
+                            <h4 class="font-black text-xs sm:text-sm text-slate-800">${unlocked ? escapeHtml(catDisplayName(b)) : b.name}${unlocked && (gameData.catNames || {})[b.id] ? `<span class="text-[9px] text-slate-400 font-bold">（${defaultCatName(b)}）</span>` : ''}
+                                ${unlocked ? `<button onclick="openRename('${b.id}')" class="ml-0.5 text-[10px] px-1 rounded bg-amber-100 text-amber-700" title="なまえを かえる">✏️</button>` : ''}</h4>
                             <p class="text-[10px] text-slate-500 font-bold">${b.desc}</p>
                         </div>
                     </div>
@@ -2132,10 +2216,10 @@
         const RACE_LEN = 1000;          // コースの長さ(m)
         const RACE_CAMZ = 6;            // カメラから じぶんのネコまでの距離
         const RACE_RIVALS = [
-            { name: 'トラ',   body: '#f59e0b', dark: '#b45309', bib: '#ef4444', num: 2, factor: 0.82 },
-            { name: 'ミケ',   body: '#fafaf9', dark: '#ea580c', patch: '#292524', bib: '#3b82f6', num: 3, factor: 1.0 },
-            { name: 'ハチ',   body: '#e2e8f0', dark: '#334155', patch: '#334155', bib: '#16a34a', num: 4, factor: 1.2 },
-            { name: 'チャコ', body: '#78716c', dark: '#44403c', bib: '#a855f7', num: 5, factor: 1.45 }
+            { name: 'トラ',   body: '#f59e0b', dark: '#b45309', bib: '#ef4444', num: 2, factor: 1.07 },
+            { name: 'ミケ',   body: '#fafaf9', dark: '#ea580c', patch: '#292524', bib: '#3b82f6', num: 3, factor: 1.2 },
+            { name: 'ハチ',   body: '#e2e8f0', dark: '#334155', patch: '#334155', bib: '#16a34a', num: 4, factor: 1.35 },
+            { name: 'チャコ', body: '#78716c', dark: '#44403c', bib: '#a855f7', num: 5, factor: 1.55 }
         ];
 
         function overallAvgSec() {
@@ -2147,7 +2231,9 @@
         function setupRace() {
             // ライバルの速さは これまでの自分の平均タイムから決める（いつもいい勝負になる）
             const avg = Math.min(4, Math.max(1.0, overallAvgSec() || 2.0));
-            const base = avg * 10 + 2.5;
+            // じぶんの ゴールタイムの目安（平均×10もん ＋ 問題の切りかえ・ゴール前の分）
+            // いつもの速さで答えれば トラに ぎりぎり勝てる バランス
+            const base = avg * 10 + 2;
             const lanes = [-2.6, -1.3, 1.3, 2.6];
             shuffleArray(lanes);
             race = {
@@ -2161,7 +2247,7 @@
                 said200: false, said500: false,
                 rivals: RACE_RIVALS.map((r, i) => ({
                     ...r, lane: lanes[i], dist: 0, finishT: null, legPhase: Math.random() * 6,
-                    T: Math.max(8, base * r.factor * (0.93 + Math.random() * 0.14)),
+                    T: Math.max(8, base * r.factor * (0.96 + Math.random() * 0.08)),
                     wob: Math.random() * 6
                 })),
                 crowd: Array.from({ length: 260 }, () => ({
@@ -2207,7 +2293,7 @@
                 race.correct++;
                 race.qStart = now;
                 race.dashUntil = now + (fast ? 900 : 500);
-                const name = getActiveBreed().name.replace('（リアル育成）', '');
+                const name = catDisplayName(getActiveBreed());
                 if (fast) setTicker(`${name}、すごい末脚！一気にダッシュ！`);
             } else {
                 race.stumbleUntil = now + 800;
@@ -2225,7 +2311,7 @@
             const dt = Math.min(0.05, (now - race.last) / 1000);
             race.last = now;
             const t = (now - race.t0) / 1000;
-            const name = getActiveBreed().name.replace('（リアル育成）', '');
+            const name = catDisplayName(getActiveBreed());
 
             // ライバル
             race.rivals.forEach(r => {
