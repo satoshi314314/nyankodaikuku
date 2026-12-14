@@ -75,6 +75,30 @@
         .hatch-rays { animation: hatch-rays 12s linear infinite; transform: scale(2); }
         @keyframes hatch-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
         .hatch-float { animation: hatch-float 2s ease-in-out infinite; }
+        /* 🚀 うちゅう */
+        .space-stars { background: radial-gradient(ellipse at 50% 30%, #4c1d95 0%, #1e1b4b 55%, #020617 100%); }
+        .space-stars::before { content: ''; position: absolute; inset: 0; opacity: 0.9;
+            background-image: radial-gradient(1.5px 1.5px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, #fde68a, transparent),
+                radial-gradient(1.5px 1.5px at 55% 35%, #fff, transparent), radial-gradient(1px 1px at 75% 15%, #c4b5fd, transparent),
+                radial-gradient(1.5px 1.5px at 85% 60%, #fff, transparent), radial-gradient(1px 1px at 20% 90%, #fff, transparent),
+                radial-gradient(1px 1px at 65% 85%, #fde68a, transparent), radial-gradient(1.5px 1.5px at 45% 55%, #fff, transparent);
+            background-size: 220px 220px; animation: twinkle 3s ease-in-out infinite; }
+        @keyframes rocket-up { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-14px) rotate(4deg); } }
+        .space-rocket { animation: rocket-up 1.6s ease-in-out infinite; display: inline-block; }
+        @keyframes shoot { 0% { transform: translate(0,0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(-120px, 120px); opacity: 0; } }
+        .shooting-star { color: #fde68a; animation: shoot 2.4s linear infinite; }
+        @keyframes planet-spin { to { transform: rotate(360deg); } }
+        .planet-spin { animation: planet-spin 18s linear infinite; }
+        @keyframes cape-sway { 0%, 100% { transform: translate(-50%,-12%) skewX(0deg); } 50% { transform: translate(-50%,-12%) skewX(-6deg); } }
+        .cape-sway { animation: cape-sway 2.2s ease-in-out infinite; transform-origin: 50% 0; }
+        @keyframes wand-wave { 0%, 100% { rotate: -10deg; } 50% { rotate: 14deg; } }
+        .wand-wave { animation: wand-wave 1.4s ease-in-out infinite; }
+        @keyframes zero-g { 0%, 100% { transform: translateY(-6%) rotate(-3deg); } 50% { transform: translateY(-16%) rotate(3deg); } }
+        .anim-float { animation: zero-g 3.2s ease-in-out infinite; }
+        @keyframes ufo-fly { 0% { transform: translate(-55%, -14%); } 25% { transform: translate(0%, -24%); } 50% { transform: translate(55%, -14%); } 75% { transform: translate(0%, -6%); } 100% { transform: translate(-55%, -14%); } }
+        .anim-ufo { animation: ufo-fly 9s ease-in-out infinite; }
+        @keyframes parade { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        .ending-parade { width: max-content; animation: parade 14s linear infinite; }
         .deco-d1 { animation-delay: 0.8s; } .deco-d2 { animation-delay: 1.6s; }
     </style>
 </head>
@@ -147,6 +171,9 @@
             <div id="collectDone" class="hidden pt-3"></div>
         </div>
     </div>
+
+    <!-- 🚀 うちゅう：かいほう・祝福・エンディング -->
+    <div id="spaceOverlay" class="fixed inset-0 z-[62] hidden items-center justify-center overflow-hidden"></div>
 
     <!-- タマゴがわれる演出 -->
     <div id="hatchOverlay" class="fixed inset-0 z-[60] hidden flex-col items-center justify-center bg-slate-900/85 backdrop-blur-sm p-4">
@@ -412,11 +439,37 @@
                     <p class="text-[10px] font-black text-slate-500">もちきん 💴<span id="islandCoinDisplay">0</span>円</p>
                 </div>
             </div>
-            <div id="islandScene" class="relative w-full rounded-3xl border-4 border-sky-300 shadow-lg overflow-hidden bg-sky-400" style="aspect-ratio: 1448 / 1086"></div>
+            <div id="islandScene" class="relative w-full rounded-3xl border-4 border-sky-300 shadow-lg overflow-hidden bg-sky-400" style="aspect-ratio: 1448 / 1086; isolation: isolate"></div>
             <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-3 py-2 text-[10px] font-bold text-amber-800">
                 💡 売上は <b>8時間で まんたん</b>。まんたんになると それ以上たまらないので、こまめに しゅうきんしよう！（5もん とくと うけとれる・1もん まちがうごとに −10%）
             </div>
             <div id="islandList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </section>
+
+        <!-- ==================== 🚀 うちゅう開拓 ==================== -->
+        <section id="tab-space" class="hidden space-y-3">
+            <div class="relative rounded-3xl p-4 border-4 border-violet-300 shadow-lg overflow-hidden">
+                <div class="absolute inset-0 space-stars"></div>
+                <div class="relative">
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-lg font-black text-white">🚀 うちゅう開拓</h2>
+                        <span class="text-xs font-black text-amber-300 bg-white/10 px-2 py-1 rounded-xl">💴 <span id="spaceCoinDisplay">0</span>円</span>
+                    </div>
+                    <div id="spaceHeader"></div>
+                </div>
+            </div>
+            <div class="bg-white/95 border-2 border-violet-200 rounded-3xl p-3 space-y-2">
+                <h3 class="text-sm font-black text-violet-700">🪐 わくせい いじゅう（かうと ずっと 力が つづく）</h3>
+                <div id="planetList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+            <div class="bg-white/95 border-2 border-amber-200 rounded-3xl p-3 space-y-2">
+                <h3 class="text-sm font-black text-amber-700">⚔️ 伝説の ねこ そうび（1つの ばしょに 1こ）</h3>
+                <div id="gearList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+            <div class="relative rounded-3xl p-4 border-4 border-amber-300 overflow-hidden">
+                <div class="absolute inset-0 space-stars"></div>
+                <div id="blessBox" class="relative"></div>
+            </div>
         </section>
 
         <!-- ==================== 5. ゲームプレイ ==================== -->
@@ -492,11 +545,12 @@
 
     <!-- 下部ナビ -->
     <nav id="bottomNav" class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t-2 border-indigo-200 z-40 px-2 py-1.5 shadow-lg">
-        <div class="max-w-xl mx-auto grid grid-cols-5 gap-1">
+        <div id="navGrid" class="max-w-xl mx-auto grid grid-cols-5 gap-1">
             <button onclick="switchTab('room')" id="nav-room" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl"><span class="text-xl">🏠</span><span class="text-[10px]">おへや</span></button>
             <button onclick="switchTab('work')" id="nav-work" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl"><span class="text-xl">💼</span><span class="text-[10px]">おしごと</span></button>
             <button onclick="switchTab('shop')" id="nav-shop" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl"><span class="text-xl">🛍️</span><span class="text-[10px]">ショップ</span></button>
             <button onclick="switchTab('island')" id="nav-island" class="nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-2xl"><span class="text-xl">🏝️</span><span class="text-[10px]">しま</span><span id="islandNavDot" class="hidden"></span></button>
+            <button onclick="switchTab('space')" id="nav-space" class="hidden nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-2xl"><span class="text-xl">🚀</span><span class="text-[10px]">うちゅう</span></button>
             <button onclick="switchTab('zukan')" id="nav-zukan" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl"><span class="text-xl">🎀</span><span class="text-[10px]">ずかん</span></button>
         </div>
     </nav>
@@ -908,8 +962,12 @@
                 return { html: `<img src="${breed.img}" class="h-full w-auto max-w-none drop-shadow-lg" draggable="false" alt="">`, aspect: 0.95, scale: 0.95 };
             }
             if (breed.photo) {
-                return { html: `<img src="${CAT_PHOTOS['stage' + stage]}" class="h-full w-auto max-w-none drop-shadow-lg" draggable="false" alt="">
-                       ${isMain ? photoAccHtml('stage' + stage, accessory) : ''}`,
+                const src = CAT_PHOTOS['stage' + stage], key = 'stage' + stage;
+                const headGear = isMain && sp().equipped.head;
+                const acc2 = headGear && ['crown', 'witch'].includes(accessory) ? 'none' : accessory;   // うちゅうの あたまそうびが ゆうせん
+                return { html: `<img src="${src}" class="h-full w-auto max-w-none drop-shadow-lg" style="filter:${coatFilter() || 'none'}" draggable="false" alt="">
+                       ${photoCoatHtml(key, src)}
+                       ${isMain ? photoAccHtml(key, acc2) + photoGearHtml(key) : ''}`,
                     aspect: PHOTO_STAGE_ASPECT[stage - 1], scale: STAGE_IN_HOUSE[stage - 1] };
             }
             return { html: `<div class="h-full aspect-square" style="margin-bottom:-7%">${drawCatSvg({ stage, mood: isMain ? mood : 'relax', breed, accessory: isMain ? accessory : 'none' })}</div>`,
@@ -946,8 +1004,12 @@
             const cats = order.map(m => {
                 const cx = Math.min(96, Math.max(4, x + m.w * overlap / 2));
                 x += m.w * overlap;
-                return `<div class="absolute flex items-end justify-center" style="left:${cx}%;bottom:${slot.by}%;height:${m.h}%;transform:translateX(-50%);container-type:size;width:${m.w * 1.6}%;z-index:${m.isMain ? 3 : 2}">
-                    <div class="cat-in-house anim-cat-idle relative h-full flex items-end" style="transform-origin:50% 100%;animation-delay:${m.isMain ? 0 : -Math.random() * 2}s">${m.html}</div>
+                const ufo = m.isMain && gearOn('ufo'), floaty = m.isMain && !ufo && gearOn('helmet');
+                const stars = m.isMain && gearOn('gcrown')
+                    ? ['8%,85%', '88%,80%', '20%,40%', '80%,30%', '50%,96%', '-4%,60%', '100%,55%'].map((pos, i) => { const [l, t] = pos.split(','); return `<span class="absolute twinkle${['', '-2', '-3'][i % 3]} pointer-events-none" style="left:${l};top:${t};font-size:14cqh;color:#fde68a;text-shadow:0 0 6px #fff">✦</span>`; }).join('') : '';
+                const ufoArt = ufo ? `<div class="absolute pointer-events-none" style="left:50%;bottom:-12%;width:150%;transform:translateX(-50%);z-index:4">${GEAR_ART.ufo}</div>` : '';
+                return `<div class="absolute flex items-end justify-center ${ufo ? 'anim-ufo' : ''}" style="left:${cx}%;bottom:${slot.by}%;height:${m.h}%;transform:translateX(-50%);container-type:size;width:${m.w * 1.6}%;z-index:${m.isMain ? 3 : 2}">
+                    <div class="cat-in-house ${floaty ? 'anim-float' : ufo ? '' : 'anim-cat-idle'} relative h-full flex items-end" style="transform-origin:50% 100%;isolation:isolate;animation-delay:${m.isMain ? 0 : -Math.random() * 2}s">${m.html}${stars}${ufoArt}</div>
                 </div>`;
             }).join('');
             const fw = Math.min(0.95, Math.max(focus.fw, total / 100 * 1.12));
@@ -999,15 +1061,18 @@
 
             if (faceOnly) {
                 return `<div class="relative w-full h-full" style="container-type:size">
-                    <img src="${exprSrc}" class="w-full h-full object-cover" style="border-radius:inherit" draggable="false" alt="">
-                    ${photoAccHtml('expr' + (EXPR_KEYS.indexOf(mood) + 1 || 1), accessory, true)}
+                    <img src="${exprSrc}" class="w-full h-full object-cover" style="border-radius:inherit;filter:${coatFilter() || 'none'}" draggable="false" alt="">
+                    ${photoCoatHtml('expr' + (EXPR_KEYS.indexOf(mood) + 1 || 1), exprSrc, true)}
+                    ${photoAccHtml('expr' + (EXPR_KEYS.indexOf(mood) + 1 || 1), sp().equipped.head && ['crown', 'witch'].includes(accessory) ? 'none' : accessory, true)}
+                    ${photoGearHtml('expr' + (EXPR_KEYS.indexOf(mood) + 1 || 1), true, true)}
                 </div>`;
             }
             const [px, py] = PHOTO_HEAD_POS[stage - 1];
             const body = `<div class="relative h-full flex items-end justify-center min-w-0 flex-1" style="container-type:size">
                 ${spotlight ? `<div class="absolute rounded-full bg-black/25 blur-md" style="left:18%;right:18%;bottom:-3%;height:9%"></div>` : ''}
                 <div class="relative" style="height:${PHOTO_STAGE_HEIGHT[stage - 1]}%;max-width:100%;width:fit-content">
-                    <img src="${CAT_PHOTOS['stage' + stage]}" class="h-full w-auto max-w-full object-contain drop-shadow-lg" draggable="false" alt="">
+                    <img src="${CAT_PHOTOS['stage' + stage]}" class="h-full w-auto max-w-full object-contain drop-shadow-lg" style="filter:${coatFilter() || 'none'}" draggable="false" alt="">
+                    ${photoCoatHtml('stage' + stage, CAT_PHOTOS['stage' + stage])}
                     ${photoAccHtml('stage' + stage, accessory)}
                 </div>
             </div>`;
@@ -1058,6 +1123,7 @@
             roommates: [],
             island: { built: {} },
             catNames: {},
+            space: {},
             equippedAccessory: 'none',
             mission: { type: 'dan', targetDan: 3, label: '「3の段」のおしごとを クリアしてにゃ！', reward: 200 }
         };
@@ -1121,6 +1187,9 @@
                 gameData.houseVer = 2;
             }
             if (!SHOP_HOUSES[gameData.houseLevel]) gameData.houseLevel = 0;
+            // うちゅうねこ神殿を もっていれば うちゅう開拓を かいほう
+            if (!gameData.space) gameData.space = {};
+            if ((gameData.ownedHouses || []).includes(9)) gameData.space.unlocked = true;
         }
 
         function loadSavedData() {
@@ -1236,7 +1305,8 @@
             document.getElementById('headerUserBadge').textContent = currentUserName || 'ななし';
             document.getElementById('coinDisplay').textContent = gameData.coins.toLocaleString();
             document.getElementById('shopCoinDisplay').textContent = gameData.coins.toLocaleString();
-            document.getElementById('headerRankBadge').textContent = getCompanyRank();
+            document.getElementById('headerRankBadge').textContent = getCompanyRank() + (sp().blessings ? ` 🏅${sp().blessings}` : '');
+            updateSpaceNav();
 
             document.getElementById('missionText').textContent = gameData.mission.label;
             document.getElementById('missionRewardBadge').innerHTML = `
@@ -1456,6 +1526,7 @@
         function expBoost(kind) {
             let m = 1;
             if (kind === 'food' && hasFantasy('cake')) m *= 1.2;
+            if (kind === 'food' && hasPlanet('osakana')) m *= 2;
             if (hasFantasy('rainbow')) m *= 1.5;
             return m;
         }
@@ -1507,6 +1578,7 @@
             switchTab('room');
             setTemporaryMood('surprise', 4000);
             showToast(level === SHOP_HOUSES.length - 1 ? `👑 ついに ${h.name} に！伝説のねこさまだにゃ！` : `${h.icon} ${h.name} に おひっこし！`);
+            if (level === SHOP_HOUSES.length - 1 && !spaceUnlocked()) setTimeout(() => unlockSpace(true), 1200);
         }
 
         function setHouse(level) {
@@ -1600,11 +1672,13 @@
         // 正解するたびに よばれる
         function eggTick() {
             if (!gameData.egg || gameData.egg.progress >= EGG_GOAL) return;
-            gameData.egg.progress++;
+            const before = EGG_GOAL - gameData.egg.progress;
+            gameData.egg.progress = Math.min(EGG_GOAL, gameData.egg.progress + spaceEggStep());
             const remain = EGG_GOAL - gameData.egg.progress;
-            if (remain === 50) { showToast('🥚 ピキッ…！タマゴに ヒビが入った！あと50もん！'); playSound('crack'); }
-            else if (remain === 10) { showToast('🥚 ガタガタ…！タマゴが ゆれてる！あと10もん！'); playSound('crack'); }
-            else if (remain === 0) { showToast('🥚✨ タマゴが われそう！おしごとが おわったら…！'); playSound('crack'); }
+            const crossed = n => before > n && remain <= n;
+            if (crossed(50) && remain > 10) { showToast('🥚 ピキッ…！タマゴに ヒビが入った！あと50もん！'); playSound('crack'); }
+            else if (crossed(10) && remain > 0) { showToast('🥚 ガタガタ…！タマゴが ゆれてる！あと10もん！'); playSound('crack'); }
+            else if (remain === 0 && before > 0) { showToast('🥚✨ タマゴが われそう！おしごとが おわったら…！'); playSound('crack'); }
         }
 
         function renderRoomEgg() {
@@ -1960,10 +2034,11 @@
             stopTimers();
             race = null;
             currentQuestion = null;
-            ['tab-room', 'tab-work', 'tab-shop', 'tab-island', 'tab-zukan', 'gameScreen', 'resultScreen'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            ['tab-room', 'tab-work', 'tab-shop', 'tab-island', 'tab-space', 'tab-zukan', 'gameScreen', 'resultScreen'].forEach(id => document.getElementById(id).classList.add('hidden'));
             document.getElementById('bottomNav').classList.remove('hidden');
 
-            ['room', 'work', 'shop', 'island', 'zukan'].forEach(t => {
+            ['room', 'work', 'shop', 'island', 'space', 'zukan'].forEach(t => {
+                if (t === 'space' && !spaceUnlocked()) return;
                 document.getElementById(`nav-${t}`).className = t === tabName
                     ? 'nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-2xl bg-indigo-100 text-indigo-700 font-black transition'
                     : 'nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 hover:bg-slate-100 font-bold transition';
@@ -1982,6 +2057,8 @@
                 renderZukanAndDressup();
             } else if (tabName === 'island') {
                 renderIsland();
+            } else if (tabName === 'space') {
+                renderSpace();
             }
             document.getElementById(`tab-${tabName}`).classList.remove('hidden');
             if (tabName === 'room') refreshAllUI();   // 見えてから もう一度（はばを はかるため）
@@ -2027,7 +2104,7 @@
             currentQuestion = null;
             answerLocked = false;
 
-            ['tab-room', 'tab-work', 'tab-shop', 'tab-island', 'tab-zukan', 'resultScreen'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            ['tab-room', 'tab-work', 'tab-shop', 'tab-island', 'tab-space', 'tab-zukan', 'resultScreen'].forEach(id => document.getElementById(id).classList.add('hidden'));
             document.getElementById('bottomNav').classList.add('hidden');
             const gScreen = document.getElementById('gameScreen');
             gScreen.classList.remove('hidden');
@@ -2759,13 +2836,13 @@
             const now = Date.now();
             if (b.last > now) b.last = now;
             const hours = (now - b.last) / 3600000;
-            return Math.min(f.cap, Math.floor(f.hourly * hours));
+            return Math.min(islandCap(f), Math.floor(islandRate(f) * hours));
         }
-        function facilityFull(f) { return isBuilt(f.id) && facilityStored(f) >= f.cap; }
+        function facilityFull(f) { return isBuilt(f.id) && facilityStored(f) >= islandCap(f); }
         function minutesToFull(f) {
             const b = islandBuilt()[f.id];
             if (!b) return 0;
-            const fullAt = b.last + ISLAND_CAP_HOURS * 3600000;
+            const fullAt = b.last + islandCap(f) / islandRate(f) * 3600000;
             return Math.max(0, Math.ceil((fullAt - Date.now()) / 60000));
         }
         function fmtWait(min) {
@@ -2773,7 +2850,7 @@
             const h = Math.floor(min / 60), m = min % 60;
             return h > 0 ? `まんたんまで ${h}時間${m}分` : `まんたんまで ${m}分`;
         }
-        function canCollect(f) { return isBuilt(f.id) && facilityStored(f) >= f.hourly; }  // 1時間分から しゅうきんOK
+        function canCollect(f) { return isBuilt(f.id) && facilityStored(f) >= islandRate(f); }  // 1時間分から しゅうきんOK
 
         function updateIslandBadge() {
             const dot = document.getElementById('islandNavDot');
@@ -2831,8 +2908,8 @@
                 card.id = `fac-${f.id}`;
                 if (isB) {
                     const stored = facilityStored(f);
-                    const pct = Math.min(100, Math.round(stored / f.cap * 100));
-                    const full = stored >= f.cap;
+                    const pct = Math.min(100, Math.round(stored / islandCap(f) * 100));
+                    const full = stored >= islandCap(f);
                     card.className = `bg-white border-2 ${full ? 'border-rose-400' : 'border-sky-200'} rounded-2xl p-3 flex items-center gap-3 shadow-sm`;
                     card.innerHTML = `
                         <img src="${f.img}" class="w-16 h-16 flex-shrink-0 object-contain" alt="">
@@ -2841,9 +2918,9 @@
                                 <h4 class="font-black text-sm text-slate-800 truncate">${f.name}</h4>
                                 ${full ? '<span class="text-[9px] font-black text-white bg-rose-500 px-1.5 rounded-full">まんたん！</span>' : ''}
                             </div>
-                            <p class="text-[10px] font-bold text-slate-500">売上 ${f.hourly}円/時間・しゅうきんは <b class="text-indigo-600">${danLabel(f.dans)}</b></p>
+                            <p class="text-[10px] font-bold text-slate-500">売上 ${islandRate(f)}円/時間・しゅうきんは <b class="text-indigo-600">${danLabel(f.dans)}</b></p>
                             <div class="w-full bg-amber-100 h-2.5 rounded-full overflow-hidden mt-1"><div class="h-full rounded-full ${full ? 'bg-rose-400' : 'bg-gradient-to-r from-amber-300 to-amber-500'}" style="width:${pct}%"></div></div>
-                            <p class="text-[10px] font-black ${full ? 'text-rose-500' : 'text-amber-700'} mt-0.5">💰 ${stored.toLocaleString()} / ${f.cap.toLocaleString()}円　<span class="text-slate-400 font-bold">${full ? 'しゅうきんしないと たまらないよ！' : fmtWait(minutesToFull(f))}</span></p>
+                            <p class="text-[10px] font-black ${full ? 'text-rose-500' : 'text-amber-700'} mt-0.5">💰 ${stored.toLocaleString()} / ${islandCap(f).toLocaleString()}円　<span class="text-slate-400 font-bold">${full ? 'しゅうきんしないと たまらないよ！' : fmtWait(minutesToFull(f))}</span></p>
                         </div>
                         ${canCollect(f)
                             ? `<button onclick="openCollect('${f.id}')" class="btn-pop px-3 py-2 ${full ? 'bg-rose-500' : 'bg-amber-500'} text-white font-black text-xs rounded-xl whitespace-nowrap">しゅうきん<br><span class="text-[10px]">✏️ ${COLLECT_QUESTIONS}もん</span></button>`
@@ -3019,6 +3096,403 @@
             });
         }
 
+        // ==================== 🚀 うちゅう開拓（エンドコンテンツ） ====================
+        const PLANETS = [
+            { id: 'osakana', icon: '🐟', name: 'おさかな星',           price: 50000,   desc: '海が全部おだしでできた夢のグルメ惑星', effect: 'ごはんの せいちょう2倍 ＆ お給料2倍',
+              bg: 'radial-gradient(circle at 35% 30%, #a5f3fc, #0284c7 70%, #0c4a6e)' },
+            { id: 'matatabi', icon: '🌿', name: 'またたび星',          price: 100000,  desc: 'ふわふわの雲とまたたびの草原が広がる星', effect: '島の売上が たまるスピード2倍',
+              bg: 'radial-gradient(circle at 35% 30%, #d9f99d, #22c55e 65%, #14532d)' },
+            { id: 'keito',   icon: '🧶', name: 'けいとだま星',         price: 250000,  desc: '惑星まるごと巨大な毛糸玉！転がり放題', effect: '神速ボーナス3倍',
+              bg: 'radial-gradient(circle at 35% 30%, #fbcfe8, #ec4899 65%, #831843)' },
+            { id: 'moon',    icon: '🌙', name: 'おつきさま王国',       price: 500000,  desc: 'うさぎさんたちとお餅つきができる優しい星', effect: 'タマゴの進み2倍 ＆ おねだり報酬2倍',
+              bg: 'radial-gradient(circle at 35% 30%, #fef9c3, #facc15 60%, #854d0e)' },
+            { id: 'nekogami', icon: '🌌', name: 'ぎんがの果ての猫神界', price: 1000000, desc: 'すべての猫が幸せに暮らす伝説の終着点', effect: 'コンボ・昇進祝い・賞金・手当が3倍＋特別エンディング',
+              bg: 'conic-gradient(from 0deg, #a78bfa, #f0abfc, #7dd3fc, #fde68a, #a78bfa)' }
+        ];
+        const SPACE_GEAR = [
+            { id: 'helmet', slot: 'head', icon: '👨‍🚀', name: 'うちゅうヘルメット', price: 30000,  desc: '透明なドーム型！おひげもちゃんと収まる', effect: 'ぷかぷか 無重力で うかぶよ' },
+            { id: 'gcrown', slot: 'head', icon: '👑', name: 'ぎんがの王冠',       price: 60000,  desc: '流れ星のかけらで作られたキラキラの冠', effect: 'まわりに 星が キラキラ' },
+            { id: 'cape',   slot: 'back', icon: '🧣', name: 'ほうき星のマント',   price: 90000,  desc: '夜の空みたいにたなびく不思議なマント', effect: 'お給料1.2倍' },
+            { id: 'wand',   slot: 'hand', icon: '🪄', name: 'おほしさまステッキ', price: 150000, desc: '振ると小さな流れ星が飛び出す魔法の杖', effect: '島の売上の 上限1.5倍' },
+            { id: 'ufo',    slot: 'ride', icon: '🛸', name: 'マイUFO',            price: 250000, desc: 'お部屋の中をスイスイ飛び回れる専用機', effect: 'UFOに のって おへやを とびまわる' }
+        ];
+        const GEAR_SLOT_NAME = { head: 'あたま', back: 'せなか', hand: 'もちもの', ride: 'のりもの' };
+        const COATS = [
+            { id: 'normal', name: 'いつもの クロ',   icon: '🐈‍⬛', desc: 'もとの 毛色' },
+            { id: 'mike',   name: '三毛猫',          icon: '🧡', desc: '白・茶・黒の ラッキー毛色' },
+            { id: 'white',  name: 'オッドアイ白猫',  icon: '🤍', desc: '左右で 目の色がちがう 白猫' },
+            { id: 'space',  name: '星空柄の宇宙猫',  icon: '🌌', desc: 'からだに 星空が うかぶ' }
+        ];
+        const BLESS_PRICE_STEP = 1000000;   // 祝福：1回目 100万円、2回目 200万円…
+
+        function sp() {
+            if (!gameData.space) gameData.space = {};
+            const s = gameData.space;
+            s.planets = s.planets || [];
+            s.gear = s.gear || [];
+            s.equipped = s.equipped || {};
+            s.blessings = s.blessings || 0;
+            s.coat = s.coat || 'normal';
+            return s;
+        }
+        function hasPlanet(id) { return sp().planets.includes(id); }
+        function gearOn(id) { const s = sp(); return Object.values(s.equipped).includes(id); }
+        function spaceUnlocked() { return !!sp().unlocked; }
+        function blessPrice() { return BLESS_PRICE_STEP * (sp().blessings + 1); }
+
+        // ---------- 効果（ほかの計算から よばれる） ----------
+        function spacePayMult() { return (hasPlanet('osakana') ? 2 : 1) * (gearOn('cape') ? 1.2 : 1) * (1 + sp().blessings); }
+        function spaceFastMult() { return hasPlanet('keito') ? 3 : 1; }
+        function spaceBonusMult() { return hasPlanet('nekogami') ? 3 : 1; }
+        function spaceEggStep() { return hasPlanet('moon') ? 2 : 1; }
+        function spaceMissionMult() { return hasPlanet('moon') ? 2 : 1; }
+        function islandRate(f) { return f.hourly * (hasPlanet('matatabi') ? 2 : 1); }
+        function islandCap(f) { return Math.round(f.cap * (gearOn('wand') ? 1.5 : 1)); }
+
+        // ---------- かいほう ----------
+        function unlockSpace(celebrate) {
+            const s = sp();
+            if (s.unlocked) return;
+            s.unlocked = true;
+            saveAllData();
+            if (celebrate) showSpaceUnlock();
+        }
+        function showSpaceUnlock() {
+            sp().celebrated = true;
+            saveAllData();
+            const ov = document.getElementById('spaceOverlay');
+            ov.innerHTML = `
+                <div class="absolute inset-0 space-stars"></div>
+                <div class="relative hatch-pop text-center px-6 space-y-4">
+                    <div class="text-7xl space-rocket">🚀</div>
+                    <p class="text-amber-300 font-black text-sm tracking-widest">✨ NEW AREA ✨</p>
+                    <h2 class="text-3xl font-black text-white drop-shadow-lg">うちゅう開拓が<br>かいほうされた！</h2>
+                    <p class="text-sm font-bold text-indigo-100">うちゅうねこ神殿から、はるか ぎんがの果てへ。<br>あたらしい星へ ひっこして、伝説の そうびを あつめよう！</p>
+                    <button onclick="closeSpaceOverlay();switchTab('space')" class="btn-pop px-6 py-3 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white font-black rounded-2xl border-2 border-white/60">🚀 うちゅうへ いく！</button>
+                </div>`;
+            ov.classList.remove('hidden'); ov.classList.add('flex');
+            playSound('win');
+            updateSpaceNav();
+        }
+        function closeSpaceOverlay() {
+            const ov = document.getElementById('spaceOverlay');
+            ov.classList.add('hidden'); ov.classList.remove('flex');
+            ov.innerHTML = '';
+        }
+        function updateSpaceNav() {
+            const on = spaceUnlocked();
+            document.getElementById('nav-space').classList.toggle('hidden', !on);
+            document.getElementById('navGrid').classList.toggle('grid-cols-5', !on);
+            document.getElementById('navGrid').classList.toggle('grid-cols-6', on);
+        }
+
+        // ---------- 惑星 ----------
+        function buyPlanet(id) {
+            const p = PLANETS.find(x => x.id === id);
+            if (!p || hasPlanet(id)) return;
+            if (gameData.coins < p.price) return notEnoughMoney();
+            gameData.coins -= p.price;
+            sp().planets.push(id);
+            sp().current = id;
+            playSound('finish');
+            saveAllData();
+            refreshAllUI();
+            renderSpace();
+            if (id === 'nekogami') setTimeout(showEnding, 400);
+            else showToast(`${p.icon} ${p.name}に いじゅう！「${p.effect}」が ずっと つづくよ`);
+        }
+        function movePlanet(id) {
+            if (!hasPlanet(id)) return;
+            sp().current = id;
+            playSound('tap');
+            saveAllData();
+            renderSpace();
+        }
+
+        // ---------- 伝説そうび ----------
+        function buyGear(id) {
+            const g = SPACE_GEAR.find(x => x.id === id);
+            const s = sp();
+            if (!g || s.gear.includes(id)) return;
+            if (gameData.coins < g.price) return notEnoughMoney();
+            gameData.coins -= g.price;
+            s.gear.push(id);
+            s.equipped[g.slot] = id;
+            playSound('fast');
+            saveAllData();
+            refreshAllUI();
+            renderSpace();
+            showToast(`${g.icon} ${g.name}を ゲット！そうびしたよ`);
+        }
+        function toggleGear(id) {
+            const g = SPACE_GEAR.find(x => x.id === id);
+            const s = sp();
+            if (!g || !s.gear.includes(id)) return;
+            if (s.equipped[g.slot] === id) delete s.equipped[g.slot];
+            else s.equipped[g.slot] = id;
+            playSound('tap');
+            saveAllData();
+            refreshAllUI();
+            renderSpace();
+        }
+
+        // ---------- ねこ神さまの祝福 ----------
+        function receiveBlessing() {
+            if (!hasPlanet('nekogami')) return;
+            const price = blessPrice();
+            if (gameData.coins < price) return notEnoughMoney();
+            gameData.coins -= price;
+            const s = sp();
+            s.blessings += 1;
+            s.coatUnlocked = true;
+            saveAllData();
+            refreshAllUI();
+            renderSpace();
+            const ov = document.getElementById('spaceOverlay');
+            ov.innerHTML = `
+                <div class="absolute inset-0 space-stars"></div>
+                <div class="relative hatch-pop text-center px-6 space-y-3">
+                    <div class="text-7xl hatch-float">🏅</div>
+                    <p class="text-amber-300 font-black text-sm tracking-widest">✨ ねこ神さまの祝福 ✨</p>
+                    <h2 class="text-2xl font-black text-white">金色のしっぽ ${s.blessings}こめ を<br>さずかった！</h2>
+                    <div class="bg-white/15 rounded-2xl p-3 text-indigo-50 text-sm font-bold space-y-1">
+                        <p>💴 すべての お給料が <b class="text-amber-300 text-lg">${1 + s.blessings}倍</b> に！</p>
+                        ${s.blessings === 1 ? '<p>🎨 クロの 毛色を かえられるように なったよ！</p>' : ''}
+                        <p class="text-[11px] text-indigo-200">つぎの祝福：💴 ${blessPrice().toLocaleString()}円</p>
+                    </div>
+                    <button onclick="closeSpaceOverlay()" class="btn-pop px-6 py-3 bg-gradient-to-r from-amber-400 to-yellow-300 text-amber-900 font-black rounded-2xl border-2 border-white/60">ありがとう ねこ神さま！</button>
+                </div>`;
+            ov.classList.remove('hidden'); ov.classList.add('flex');
+            playSound('win');
+        }
+        function setCoat(id) {
+            if (!sp().coatUnlocked) return;
+            sp().coat = id;
+            playSound('meow');
+            saveAllData();
+            refreshAllUI();
+            renderSpace();
+        }
+
+        // ---------- 特別エンディング ----------
+        function showEnding() {
+            const ov = document.getElementById('spaceOverlay');
+            const lv = getCatLevelInfo(gameData.catExp).level;
+            const friends = [
+                `<div class="w-20 h-24 flex items-end justify-center">${catView({ stage: lv, breed: CAT_BREEDS[0] })}</div>`,
+                ...(gameData.fantasyCats || []).map(id => FANTASY_CATS.find(f => f.id === id)).filter(Boolean)
+                    .map(f => `<img src="${f.img}" class="w-20 h-20 object-contain" alt="">`)
+            ];
+            const name = escapeHtml(currentUserName || 'しゃちょう');
+            const lines = ['ながい ながい たびの すえ…', 'クロネコカンパニーは<br>ぎんがの果てに たどりついた。', 'ここは すべての猫が<br>しあわせに くらす ばしょ。',
+                `九九で かせいだ お金で、<br>${name}しゃちょうが ここまで つれてきてくれたんだにゃ。`, 'ほんとうに ありがとう！'];
+            ov.innerHTML = `
+                <div class="absolute inset-0 space-stars"></div>
+                <div class="absolute inset-0 overflow-hidden pointer-events-none">${Array.from({ length: 14 }, (_, i) => `<span class="absolute shooting-star" style="left:${(i * 37) % 100}%;top:${(i * 23) % 60}%;animation-delay:${i * 0.7}s">✦</span>`).join('')}</div>
+                <div class="relative w-full max-w-sm text-center px-4">
+                    <div id="endingText" class="min-h-[120px] flex items-center justify-center text-white font-black text-xl leading-relaxed drop-shadow-lg"></div>
+                    <div class="ending-parade flex gap-2 items-end my-4">${friends.join('')}${friends.join('')}</div>
+                    <div id="endingFinal" class="hidden space-y-3">
+                        <p class="text-4xl font-black text-amber-300 tracking-widest drop-shadow">THE END…？</p>
+                        <p class="text-sm font-bold text-indigo-100">✨ ねこ神さまの祝福が うけられるように なった！<br>うちゅう開拓の いちばん下を 見てね</p>
+                        <button onclick="closeSpaceOverlay()" class="btn-pop px-6 py-3 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white font-black rounded-2xl border-2 border-white/60">とじる</button>
+                    </div>
+                </div>`;
+            ov.classList.remove('hidden'); ov.classList.add('flex');
+            playSound('win');
+            const box = document.getElementById('endingText');
+            lines.forEach((t, i) => setTimeout(() => {
+                if (!document.getElementById('endingText')) return;
+                box.innerHTML = `<span class="hatch-pop inline-block">${t}</span>`;
+                if (i === lines.length - 1) setTimeout(() => {
+                    const fin = document.getElementById('endingFinal');
+                    if (fin) fin.classList.remove('hidden');
+                    playSound('finish');
+                }, 2200);
+            }, i * 2600));
+        }
+
+        // ---------- 写真のクロに そうび・毛色を かさねる ----------
+        const GEAR_ART = {
+            helmet: `<svg viewBox="0 0 100 100" class="w-full h-auto overflow-visible"><circle cx="50" cy="50" r="46" fill="rgba(186,230,253,0.22)" stroke="#e0f2fe" stroke-width="3.5"/><path d="M22 30 Q34 12 56 10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.85"/><circle cx="70" cy="24" r="4" fill="#fff" opacity="0.7"/><path d="M12 76 Q50 98 88 76" fill="none" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="90" r="4" fill="#38bdf8"/></svg>`,
+            gcrown: `<svg viewBox="0 0 100 70" class="w-full h-auto overflow-visible"><path d="M6 62 L10 14 L30 36 L50 2 L70 36 L90 14 L94 62 Z" fill="#c4b5fd" stroke="#facc15" stroke-width="4" stroke-linejoin="round"/><rect x="8" y="52" width="84" height="10" fill="#7c3aed" stroke="#facc15" stroke-width="3"/><polygon points="50,24 54,33 64,33 56,39 59,48 50,42 41,48 44,39 36,33 46,33" fill="#fde68a"/><circle cx="10" cy="12" r="4" fill="#fde68a"/><circle cx="90" cy="12" r="4" fill="#fde68a"/><circle cx="50" cy="3" r="4" fill="#f0abfc"/></svg>`,
+            cape: `<svg viewBox="0 0 100 110" class="w-full h-auto overflow-visible"><defs><linearGradient id="capeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#312e81"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient></defs><path d="M30 4 L70 4 L96 104 Q50 92 4 104 Z" fill="url(#capeG)" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="40" r="2" fill="#fde68a"/><circle cx="62" cy="60" r="2.5" fill="#fff"/><circle cx="44" cy="80" r="1.8" fill="#fde68a"/><circle cx="76" cy="88" r="2" fill="#c4b5fd"/><path d="M50 20 l2 5 5 0 -4 3 2 5 -5 -3 -5 3 2 -5 -4 -3 5 0 z" fill="#fde68a"/></svg>`,
+            wand: `<svg viewBox="0 0 60 100" class="w-full h-auto overflow-visible"><rect x="27" y="34" width="6" height="64" rx="3" fill="#a16207" stroke="#78350f" stroke-width="1.5" transform="rotate(14 30 66)"/><polygon points="30,2 37,20 56,20 41,31 47,50 30,39 13,50 19,31 4,20 23,20" fill="#facc15" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round"/><circle cx="30" cy="27" r="5" fill="#fff" opacity="0.7"/></svg>`,
+            ufo: `<svg viewBox="0 0 160 60" class="w-full h-auto overflow-visible"><ellipse cx="80" cy="34" rx="76" ry="16" fill="#94a3b8" stroke="#475569" stroke-width="3"/><ellipse cx="80" cy="30" rx="76" ry="12" fill="#cbd5e1"/><circle cx="30" cy="34" r="4" fill="#fde047"/><circle cx="56" cy="38" r="4" fill="#f472b6"/><circle cx="80" cy="40" r="4" fill="#4ade80"/><circle cx="104" cy="38" r="4" fill="#38bdf8"/><circle cx="130" cy="34" r="4" fill="#fde047"/><path d="M60 50 L50 60 M100 50 L110 60" stroke="#475569" stroke-width="3"/></svg>`
+        };
+        function photoGeom(key, cover) {
+            const lm = PHOTO_LM[key];
+            if (!lm) return null;
+            const [w, h] = lm.size, a = w / h;
+            const sx = cover ? Math.max(1, a) : 1, sy = cover ? Math.max(1, 1 / a) : 1;
+            const X = x => 50 + (x - 50) * sx, Y = y => 50 + (y - 50) * sy;
+            const dx = (lm.R[0] - lm.L[0]) * w / 100, dy = (lm.R[1] - lm.L[1]) * h / 100;
+            const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+            const dEpx = Math.hypot(dx, dy);
+            const dE = dEpx / w * 100 * sx;
+            const headPx = Math.abs(lm.neck[1] - lm.top[1]) * h / 100;
+            return { lm, w, h, X, Y, ang, dE, dEpx, headPx, sx, sy };
+        }
+        // そうび（あたま・せなか・もちもの）の 絵
+        function photoGearHtml(key, cover = false, headOnly = false) {
+            const g = photoGeom(key, cover);
+            if (!g) return '';
+            const s = sp(), out = [];
+            const head = s.equipped.head, back = headOnly ? null : s.equipped.back, hand = headOnly ? null : s.equipped.hand;
+            if (back === 'cape') {
+                const wid = g.dEpx * 3.4 / g.w * 100 * g.sx;
+                out.push(`<div class="absolute pointer-events-none cape-sway" style="left:${g.X(g.lm.neck[0])}%;top:${g.Y(g.lm.neck[1])}%;width:${wid}%;transform:translate(-50%,-12%);z-index:-1">${GEAR_ART.cape}</div>`);
+            }
+            if (head === 'helmet') {
+                const cx = (g.lm.top[0] + g.lm.neck[0]) / 2, cy = (g.lm.top[1] * 0.55 + g.lm.neck[1] * 0.45);
+                const wid = Math.max(g.headPx * 1.5, g.dEpx * 3.6) / g.w * 100 * g.sx;
+                out.push(`<div class="absolute pointer-events-none" style="left:${g.X(cx)}%;top:${g.Y(cy)}%;width:${wid}%;transform:translate(-50%,-50%);z-index:3">${GEAR_ART.helmet}</div>`);
+            } else if (head === 'gcrown') {
+                out.push(`<div class="absolute pointer-events-none drop-shadow" style="left:${g.X(g.lm.top[0])}%;top:${g.Y(g.lm.top[1])}%;width:${g.dE * 1.6}%;transform:translate(-50%,-80%) rotate(${g.ang.toFixed(1)}deg);z-index:3">${GEAR_ART.gcrown}</div>`);
+            }
+            if (hand === 'wand') {
+                const nx = g.lm.neck[0] + g.dEpx * 1.1 / g.w * 100, ny = g.lm.neck[1] + g.dEpx * 0.6 / g.h * 100;
+                out.push(`<div class="absolute pointer-events-none wand-wave" style="left:${g.X(nx)}%;top:${g.Y(ny)}%;width:${g.dE * 0.9}%;transform:translate(-50%,-70%);z-index:3">${GEAR_ART.wand}<span class="absolute -top-2 -right-3 text-xs shooting-star">✦</span></div>`);
+            }
+            return out.join('');
+        }
+        // 毛色：写真に フィルター ＋ 模様を かさねる（猫の形で くりぬき）
+        function coatFilter() {
+            const c = sp().coatUnlocked ? sp().coat : 'normal';
+            return { white: 'invert(1) hue-rotate(180deg) saturate(0.55) brightness(1.05)', mike: 'invert(1) hue-rotate(180deg) saturate(0.4) brightness(1.08)',
+                space: 'sepia(1) hue-rotate(205deg) saturate(2.6) brightness(0.62)' }[c] || '';
+        }
+        function photoCoatHtml(key, src, cover = false) {
+            const c = sp().coatUnlocked ? sp().coat : 'normal';
+            if (c === 'normal') return '';
+            const mask = `-webkit-mask-image:url('${src}');mask-image:url('${src}');-webkit-mask-size:${cover ? 'cover' : '100% 100%'};mask-size:${cover ? 'cover' : '100% 100%'};-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat`;
+            if (c === 'mike') {
+                const g = photoGeom(key, cover);
+                const ear = g ? [g.X(g.lm.ear[0]), g.Y(g.lm.ear[1])] : [35, 20];
+                return `<div class="absolute inset-0 pointer-events-none" style="${mask};mix-blend-mode:multiply;opacity:0.8;background:
+                    radial-gradient(ellipse 18% 11% at ${ear[0]}% ${ear[1] + 4}%, rgba(217,119,6,0.95), rgba(217,119,6,0.6) 55%, transparent 75%),
+                    radial-gradient(ellipse 14% 9% at ${100 - ear[0]}% ${ear[1] + 2}%, rgba(41,37,36,0.9), rgba(41,37,36,0.5) 55%, transparent 75%),
+                    radial-gradient(ellipse 22% 14% at 66% 64%, rgba(217,119,6,0.9), rgba(217,119,6,0.5) 55%, transparent 75%),
+                    radial-gradient(ellipse 16% 12% at 34% 74%, rgba(41,37,36,0.85), rgba(41,37,36,0.45) 55%, transparent 75%),
+                    radial-gradient(ellipse 14% 10% at 58% 88%, rgba(217,119,6,0.85), transparent 72%)"></div>`;
+            }
+            if (c === 'space') {
+                return `<div class="absolute inset-0 pointer-events-none twinkle" style="${mask};mix-blend-mode:screen;background:
+                    radial-gradient(circle at 20% 60%, #fff 0 1.8%, transparent 2.6%),
+                    radial-gradient(circle at 70% 75%, #fde68a 0 1.8%, transparent 2.6%),
+                    radial-gradient(circle at 55% 45%, #fff 0 1.8%, transparent 2.6%),
+                    radial-gradient(circle at 35% 85%, #c4b5fd 0 1.8%, transparent 2.6%),
+                    radial-gradient(circle at 80% 50%, #fff 0 1.8%, transparent 2.6%),
+                    radial-gradient(circle at 28% 40%, #fff 0 1.8%, transparent 2.6%),
+                    radial-gradient(circle at 50% 65%, #f0abfc 0 1.8%, transparent 2.6%),
+                    radial-gradient(circle at 75% 90%, #fff 0 1.8%, transparent 2.6%),
+                    radial-gradient(circle at 40% 55%, #fff 0 1.8%, transparent 2.6%),
+                    radial-gradient(circle at 58% 80%, #fde68a 0 1.8%, transparent 2.6%),
+                    radial-gradient(ellipse 55% 30% at 50% 65%, rgba(167,139,250,0.45), transparent),
+                    radial-gradient(ellipse 40% 20% at 45% 40%, rgba(240,171,252,0.3), transparent)"></div>`;
+            }
+            if (c === 'white') {
+                const g = photoGeom(key, cover);
+                if (!g) return '';
+                const r = g.dE * 0.32;
+                return `<div class="absolute pointer-events-none rounded-full" style="left:${g.X(g.lm.L[0])}%;top:${g.Y(g.lm.L[1])}%;width:${r}%;aspect-ratio:1;transform:translate(-50%,-50%);background:#38bdf8;mix-blend-mode:color"></div>`;
+            }
+            return '';
+        }
+
+        // ---------- うちゅう開拓の 画面 ----------
+        function renderSpace() {
+            const s = sp();
+            const cur = PLANETS.find(p => p.id === s.current);
+            document.getElementById('spaceCoinDisplay').textContent = gameData.coins.toLocaleString();
+            document.getElementById('spaceHeader').innerHTML = `
+                <div class="flex items-center gap-3">
+                    <div class="w-16 h-16 rounded-full flex-shrink-0 shadow-lg border-2 border-white/50 planet-spin" style="background:${cur ? cur.bg : 'radial-gradient(circle at 35% 30%, #e9d5ff, #6d28d9 70%, #1e1b4b)'}"></div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-black text-indigo-200">いま すんでいる ところ</p>
+                        <p class="text-lg font-black text-white truncate">${cur ? `${cur.icon} ${cur.name}` : '👑 うちゅうねこ神殿'}</p>
+                        <p class="text-[10px] font-bold text-amber-300">${s.blessings ? `🏅 金色のしっぽ ×${s.blessings}（お給料 ${1 + s.blessings}倍）` : '惑星を かうと ずっと つづく 力が もらえるよ'}</p>
+                    </div>
+                </div>
+                <div class="mt-3 grid grid-cols-3 gap-1.5 text-center">
+                    <div class="bg-white/10 rounded-xl py-1"><p class="text-[9px] font-bold text-indigo-200">惑星</p><p class="text-sm font-black text-white">${s.planets.length}/${PLANETS.length}</p></div>
+                    <div class="bg-white/10 rounded-xl py-1"><p class="text-[9px] font-bold text-indigo-200">伝説そうび</p><p class="text-sm font-black text-white">${s.gear.length}/${SPACE_GEAR.length}</p></div>
+                    <div class="bg-white/10 rounded-xl py-1"><p class="text-[9px] font-bold text-indigo-200">お給料</p><p class="text-sm font-black text-amber-300">×${(spacePayMult()).toFixed(spacePayMult() % 1 ? 1 : 0)}</p></div>
+                </div>`;
+
+            // 惑星
+            const pl = document.getElementById('planetList');
+            pl.innerHTML = '';
+            PLANETS.forEach(p => {
+                const owned = hasPlanet(p.id), here = s.current === p.id;
+                const el = document.createElement('div');
+                el.className = `bg-white border-2 ${here ? 'border-violet-500' : 'border-violet-200'} rounded-2xl p-3 flex items-center justify-between gap-2 shadow-sm`;
+                el.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-14 h-14 flex-shrink-0 rounded-full shadow-inner border-2 border-white flex items-center justify-center text-2xl ${owned ? 'planet-spin' : 'grayscale-[30%]'}" style="background:${p.bg}">${p.icon}</div>
+                        <div class="min-w-0">
+                            <h4 class="font-black text-sm text-slate-800">${p.name}</h4>
+                            <p class="text-[10px] text-slate-500 font-bold">${p.desc}</p>
+                            <span class="text-[10px] font-black text-violet-600">✨ ${p.effect}</span>
+                        </div>
+                    </div>
+                    ${here ? `<span class="px-3 py-1.5 bg-violet-100 text-violet-700 font-black text-xs rounded-xl whitespace-nowrap">すんでるよ</span>`
+                      : owned ? `<button onclick="movePlanet('${p.id}')" class="px-3 py-1.5 bg-slate-100 text-slate-600 font-black text-xs rounded-xl whitespace-nowrap">ひっこす</button>`
+                      : `<button onclick="buyPlanet('${p.id}')" class="btn-pop px-3 py-2 bg-violet-600 hover:bg-violet-700 text-white font-black text-xs rounded-xl whitespace-nowrap">💴 ${p.price.toLocaleString()}円</button>`}`;
+                pl.appendChild(el);
+            });
+
+            // 伝説そうび
+            const gl = document.getElementById('gearList');
+            gl.innerHTML = '';
+            SPACE_GEAR.forEach(g => {
+                const owned = s.gear.includes(g.id), on = s.equipped[g.slot] === g.id;
+                const el = document.createElement('div');
+                el.className = `bg-white border-2 ${on ? 'border-amber-400 bg-amber-50/60' : 'border-amber-200'} rounded-2xl p-3 flex items-center justify-between gap-2 shadow-sm`;
+                el.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="text-3xl bg-indigo-50 p-2 rounded-2xl">${g.icon}</span>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1"><h4 class="font-black text-sm text-slate-800">${g.name}</h4><span class="text-[9px] font-black text-white bg-indigo-400 px-1.5 rounded-full">${GEAR_SLOT_NAME[g.slot]}</span></div>
+                            <p class="text-[10px] text-slate-500 font-bold">${g.desc}</p>
+                            <span class="text-[10px] font-black text-amber-700">✨ ${g.effect}</span>
+                        </div>
+                    </div>
+                    ${!owned ? `<button onclick="buyGear('${g.id}')" class="btn-pop px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white font-black text-xs rounded-xl whitespace-nowrap">💴 ${g.price.toLocaleString()}円</button>`
+                      : on ? `<button onclick="toggleGear('${g.id}')" class="px-3 py-1.5 bg-amber-500 text-white font-black text-xs rounded-xl whitespace-nowrap">そうび中<br><span class="text-[9px]">（はずす）</span></button>`
+                      : `<button onclick="toggleGear('${g.id}')" class="px-3 py-1.5 bg-slate-100 text-slate-600 font-black text-xs rounded-xl whitespace-nowrap">そうびする</button>`}`;
+                gl.appendChild(el);
+            });
+
+            // 祝福・毛色
+            const bl = document.getElementById('blessBox');
+            if (!hasPlanet('nekogami')) {
+                bl.innerHTML = `<p class="text-center text-[11px] font-bold text-indigo-200">🔒 「🌌 ぎんがの果ての猫神界」に いくと…？</p>`;
+            } else {
+                bl.innerHTML = `
+                    <div class="text-center space-y-2">
+                        <p class="text-amber-300 font-black text-sm">✨ ねこ神さまの祝福（強くてニューゲーム）</p>
+                        <p class="text-[11px] font-bold text-indigo-100">お金を ささげると「🏅金色のしっぽ」が もらえて、すべての お給料が どんどん ふえるよ（いまは ${1 + s.blessings}倍）。<br>おうち・惑星・猫は そのまま！</p>
+                        <button onclick="receiveBlessing()" class="btn-pop w-full py-3 bg-gradient-to-r from-amber-400 to-yellow-300 text-amber-900 font-black rounded-2xl border-2 border-white/60">✨ ねこ神さまの祝福を受ける<br><span class="text-xs">💴 ${blessPrice().toLocaleString()}円 を ささげる → お給料 ${2 + s.blessings}倍</span></button>
+                        <button onclick="showEnding()" class="text-[11px] font-bold text-indigo-200 underline">🎬 エンディングを もういちど 見る</button>
+                    </div>
+                    ${s.coatUnlocked ? `<div class="mt-3 pt-3 border-t border-white/20">
+                        <p class="text-center text-xs font-black text-white mb-2">🎨 クロの 毛色（祝福の とくてん）</p>
+                        <div class="grid grid-cols-4 gap-2">${COATS.map(c => `
+                            <button onclick="setCoat('${c.id}')" class="rounded-2xl p-1.5 text-center ${s.coat === c.id ? 'bg-amber-300 text-amber-900' : 'bg-white/15 text-white'}">
+                                <div class="w-full aspect-square rounded-full overflow-hidden bg-white/80 mb-1">${coatPreview(c.id)}</div>
+                                <span class="block text-[9px] font-black leading-tight">${c.name}</span>
+                            </button>`).join('')}</div></div>` : ''}`;
+            }
+        }
+        function coatPreview(id) {
+            const keep = sp().coat;
+            sp().coat = id;
+            const html = catView({ stage: getCatLevelInfo(gameData.catExp).level, mood: 'relax', breed: CAT_BREEDS[0], faceOnly: true });
+            sp().coat = keep;
+            return html;
+        }
+
         // ==================== 結果＆お給料 ====================
         function finishWork() {
             stopTimers();
@@ -3042,19 +3516,19 @@
             let fxPlus = 0;
             const F = id => hasFantasy(id);
             const basePay = 200 + (F('unicorn') ? 30 : 0);
-            const fastBonus = fastCount * (15 + (F('mecha') ? 5 : 0));
-            const comboBonus = maxComboInSession * 5 + (F('angel') && maxComboInSession > 0 ? 10 : 0);
+            const fastBonus = fastCount * (15 + (F('mecha') ? 5 : 0)) * spaceFastMult();
+            const comboBonus = (maxComboInSession * 5 + (F('angel') && maxComboInSession > 0 ? 10 : 0)) * spaceBonusMult();
             fxPlus += (F('unicorn') ? 30 : 0) + (F('mecha') ? fastCount * 5 : 0) + (F('angel') && maxComboInSession > 0 ? 10 : 0);
             let modeBonus = 0;
             let bonusNote = `基本給 ${basePay}円 + 神速 ${fastBonus}円 + コンボ ${comboBonus}円`;
 
             if (currentWorkType === 'weakness') {
-                modeBonus = 250 + (F('wizard') ? 80 : 0);
+                modeBonus = (250 + (F('wizard') ? 80 : 0)) * spaceBonusMult();
                 fxPlus += F('wizard') ? 80 : 0;
                 bonusNote += ` + にがて退治手当 ${modeBonus}円`;
             } else if (currentWorkType === 'race') {
                 const prize = { 1: [250, '🏆 優勝賞金'], 2: [150, '🥈 2着賞金'], 3: [100, '🥉 3着賞金'] }[racePlace] || [60, 'レース参加賞'];
-                modeBonus = prize[0] + (racePlace === 1 && F('dragon') ? 100 : 0);
+                modeBonus = (prize[0] + (racePlace === 1 && F('dragon') ? 100 : 0)) * spaceBonusMult();
                 fxPlus += racePlace === 1 && F('dragon') ? 100 : 0;
                 bonusNote += ` + ${prize[1]} ${modeBonus}円`;
             } else if (currentWorkType === 'speed' && F('ninja')) {
@@ -3064,7 +3538,7 @@
             } else if (currentWorkType === 'dan') {
                 if (accuracy === 100 && !gameData.clearedDans.includes(currentTargetDan)) {
                     gameData.clearedDans.push(currentTargetDan);
-                    modeBonus = 200 + (F('dragon') ? 100 : 0);
+                    modeBonus = (200 + (F('dragon') ? 100 : 0)) * spaceBonusMult();
                     fxPlus += F('dragon') ? 100 : 0;
                     bonusNote += ` + 🎓${currentTargetDan}の段 昇進祝い ${modeBonus}円`;
                 }
@@ -3085,15 +3559,17 @@
             if (gameData.mission.type === 'dan' && currentWorkType === 'dan' && currentTargetDan === gameData.mission.targetDan && accuracy >= 80) missionCleared = true;
             else if (gameData.mission.type === 'speed' && currentWorkType === 'speed') missionCleared = true;
             if (missionCleared) {
-                missionPay = gameData.mission.reward;
-                bonusNote += ` + 💭おねだり達成 ${gameData.mission.reward}円`;
+                missionPay = gameData.mission.reward * spaceMissionMult();
+                bonusNote += ` + 💭おねだり達成 ${missionPay}円`;
                 generateNextMission();
             }
 
             const rawEarned = workPay + missionPay;
-            const payMult = (F('alien') ? 1.15 : 1) * (F('rainbow') ? 1.3 : 1);
+            const payMult = (F('alien') ? 1.15 : 1) * (F('rainbow') ? 1.3 : 1) * spacePayMult();
+            if (spacePayMult() > 1) bonusNote += `（🚀うちゅうの力で ×${+spacePayMult().toFixed(2)}）`;
             const totalEarned = Math.round(rawEarned * payMult);
-            const fxTotal = Math.round(fxPlus * easyMult) + (totalEarned - rawEarned);
+            const fxMult = (F('alien') ? 1.15 : 1) * (F('rainbow') ? 1.3 : 1);
+            const fxTotal = Math.round(fxPlus * easyMult) + Math.round(rawEarned * fxMult - rawEarned);
             if (fxTotal > 0) bonusNote += `（✨ファンタジー猫の力 +${fxTotal}円 ふくむ）`;
             gameData.coins += totalEarned;
 
@@ -3342,6 +3818,8 @@
             if (!keepModal) closeAccountModal();
             renderDanButtons();
             switchTab('room');
+            updateSpaceNav();
+            if (spaceUnlocked() && !sp().celebrated && !keepModal) setTimeout(showSpaceUnlock, 600);
         }
 
         function profileSummary(id) {
